@@ -1,6 +1,8 @@
 <script>
-    import sourceImgSrc from '../../assets/item.png';
+    import closedBubbleSrc from '../../assets/item.png';
+    import {createEventDispatcher, onDestroy, onMount} from 'svelte';
     import {UNKNOWN_OWNER_COLOR} from './playerColors.js';
+    import {BOARD_ASPECT, CELL_COUNT} from './board/geometry.js';
 
     export let openBubbles = [];
     export let isYourTurn = false;
@@ -9,162 +11,68 @@
     // Outline colour on hover: the viewer's own seat colour (white for spectators).
     export let hoverColor = '#FFFFFF';
 
-    import { createEventDispatcher, onDestroy } from 'svelte';
     const dispatch = createEventDispatcher();
 
-    // A bubble whose picture changes (opened or closed) flips: it narrows to an edge, swaps the picture
-    // and widens again. Bulk changes (joining or reconnecting) are applied at once.
-    const FLIP_MS = 320;
-    const MAX_ANIMATED_CHANGES = 4;
-    const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    let shownSrc = Array(100).fill(sourceImgSrc);
-    // The picture each bubble is heading to (shownSrc lags behind it during a flip).
-    const shownTarget = Array(100).fill(sourceImgSrc);
-    let flipping = Array(100).fill(false);
-    const flipTimers = Array(100).fill(null);
+    // The board is drawn with WebGL (PixiJS) by BoardRenderer; this component turns game state into
+    // what each of the 100 cells shows.
+    let host;
+    let board = null;
+    let failed = false;
+    let destroyed = false;
 
-    let items = Array(100).fill(undefined).map((_, i) => ({
-        id: `item${i}`,
-        src: sourceImgSrc,
-        selected: false
-    }));
+    $: cells = toCells(openBubbles, playerColors);
+    $: board?.setCells(cells);
+    $: board?.setHoverColor(hoverColor);
 
-    $: {
-        items = items.map((item, i) => {
-            let foundBubble = openBubbles.find(bubble => bubble.id === `item${i}`);
+    function toCells(bubbles, colors) {
+        const byId = new Map(bubbles.map(bubble => [bubble.id, bubble]));
+        return Array.from({length: CELL_COUNT}, (_, i) => {
+            const bubble = byId.get(`item${i}`);
+            if (!bubble) return {src: closedBubbleSrc, state: null, ownerColor: null};
             return {
-                id: `item${i}`,
-                src: foundBubble ? foundBubble.src : sourceImgSrc,
-                selected: false,
-                highlighted: !!foundBubble,
+                src: bubble.src,
                 // "pending": opened this turn, "matched": part of a found pair.
-                state: foundBubble ? (foundBubble.matched ? 'matched' : 'pending') : null,
-                ownerColor: foundBubble ? (playerColors[foundBubble.owner] ?? UNKNOWN_OWNER_COLOR) : null
+                state: bubble.matched ? 'matched' : 'pending',
+                ownerColor: colors[bubble.owner] ?? UNKNOWN_OWNER_COLOR
             };
         });
-        syncShown(items);
     }
 
-    function syncShown(targets) {
-        const changed = targets.map((item, i) => i).filter(i => targets[i].src !== shownTarget[i]);
-        if (!changed.length) return;
-        const animate = !reducedMotion && changed.length <= MAX_ANIMATED_CHANGES;
-        for (const i of changed) {
-            shownTarget[i] = targets[i].src;
-            if (animate) flip(i, targets[i].src);
-            else showNow(i, targets[i].src);
-        }
-    }
-
-    function showNow(i, src) {
-        clearTimeout(flipTimers[i]);
-        shownSrc[i] = src;
-        flipping[i] = false;
-        shownSrc = shownSrc;
-        flipping = flipping;
-    }
-
-    function flip(i, src) {
-        clearTimeout(flipTimers[i]);
-        new Image().src = src; // start loading the new picture before it is swapped in
-        flipping[i] = true;
-        flipping = flipping;
-        flipTimers[i] = setTimeout(() => {
-            shownSrc[i] = src;
-            shownSrc = shownSrc;
-            flipTimers[i] = setTimeout(() => {
-                flipping[i] = false;
-                flipping = flipping;
-            }, FLIP_MS / 2);
-        }, FLIP_MS / 2);
-    }
-
-    onDestroy(() => flipTimers.forEach(timer => clearTimeout(timer)));
-
-
-    function handleClick(item) {
+    function handleClick(index) {
         if (!isYourTurn) return;
-
-        if(item.src === sourceImgSrc) {
-            dispatch('bubbleClicked', item.id.replace('item', ''));
+        if (cells[index].src === closedBubbleSrc) {
+            dispatch('bubbleClicked', String(index));
         }
     }
 
-    function preventDefault(event) {
-        event.preventDefault();
-    }
-
-    // "hovered" outlines the other bubble of an opened pair together with the one under the cursor.
-    function updateStyle(elementId, animation, hovered) {
-        const elem = document.getElementById(elementId);
-        if (!elem) return;
-
-        elem.style.animation = animation;
-        elem.classList.toggle('hovered', hovered);
-    }
-
-
-    function handleMouseOver(event) {
-        const targetSrc = event.currentTarget.src;
-
-        const duplicateItems = getDuplicateItems(targetSrc);
-        if (duplicateItems.length > 1) {
-            duplicateItems.forEach(item => {
-                updateStyle(item.id, 'sinusoidalHover 2s infinite', true);
+    onMount(() => {
+        let renderer = null;
+        // PixiJS is loaded only on the game page, not with the rest of the site.
+        import('./board/BoardRenderer.js')
+            .then(({BoardRenderer}) => {
+                if (destroyed) return;
+                renderer = new BoardRenderer(host, {closedSrc: closedBubbleSrc, onBubbleClick: handleClick});
+                return renderer.init();
+            })
+            .then(() => {
+                if (destroyed || !renderer) return;
+                board = renderer;
+            })
+            .catch(error => {
+                console.error('Could not start the WebGL board', error);
+                renderer?.destroy();
+                if (!destroyed) failed = true;
             });
-        } else {
-            updateStyle(event.currentTarget.id, 'sinusoidalHover 2s infinite', false);
-        }
-    }
+        return () => renderer?.destroy();
+    });
 
-    function handleMouseOut(event) {
-        const targetSrc = event.currentTarget.src;
-        const currentTargetId = event.currentTarget.id;
-
-        const duplicateItems = getDuplicateItems(targetSrc);
-        if (duplicateItems.length > 1) {
-            duplicateItems.forEach(item => {
-                updateStyle(item.id, 'sinusoidalLeave 1s forwards', false);
-                setTimeout(() => {
-                    updateStyle(item.id, '', false);
-                }, 1000);
-            });
-        } else {
-            updateStyle(currentTargetId, 'sinusoidalLeave 1s forwards', false);
-            setTimeout(() => {
-                updateStyle(currentTargetId, '', false);
-            }, 1000);
-        }
-    }
-
-    function getRelativePath(fullPath) {
-        const index = fullPath.indexOf('/bubbles/');
-        return (index !== -1) ? fullPath.slice(index) : fullPath;
-    }
-
-    function getDuplicateItems(targetSrc) {
-        const relativeTargetSrc = getRelativePath(targetSrc);
-        return items.filter(item => item.src === relativeTargetSrc);
-    }
-
+    onDestroy(() => {
+        destroyed = true;
+    });
 </script>
 
-<div class="game-container" style="--hover-color: {hoverColor};">
-    {#each items as item, index}
-        <img
-                src={shownSrc[index]}
-                draggable="false"
-                class="item"
-                class:flipping={flipping[index]}
-                class:opened={item.state}
-                class:pending={item.state === 'pending'}
-                class:matched={item.state === 'matched'}
-                id={item.id}
-                alt="Game item"
-                style="--translateY: {Math.floor(index / 10) * -26.5}%;{item.ownerColor ? ` --owner-color: ${item.ownerColor};` : ''}"
-                on:click={() => handleClick(item)}
-                on:mouseout={handleMouseOut}
-                on:mouseover={handleMouseOver}
-        />
-    {/each}
+<div class="game-container" bind:this={host} style="aspect-ratio: {1 / BOARD_ASPECT};">
+    {#if failed}
+        <p class="board-error">The game board needs WebGL. Please enable hardware acceleration or try another browser.</p>
+    {/if}
 </div>

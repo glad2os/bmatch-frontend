@@ -4,30 +4,22 @@
   position: relative;
   // Own stacking context, so the board plate (::before, z-index -1) stays behind the bubbles.
   isolation: isolate;
-  // Rows are pulled up by 26.5% of a bubble's height each (see GameField), which leaves empty space
-  // under the board: 9 rows * 26.5% * (570 / 591 bubble aspect) / 10 columns ≈ 23% of the width.
-  margin-bottom: -23%;
-
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  // The height follows the overlapping rows; GameField sets it as aspect-ratio (see board/geometry.js).
+  // The bubbles are drawn on a WebGL canvas that reaches a little beyond this box (see BoardRenderer).
   user-select: none;
-  background-size: contain;
-  background-repeat: no-repeat;
-
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-// The board plate under the bubbles. Positioned in CSS so it always moves with the board (it used to
-// be an absolutely positioned <img> placed by JS from viewport coordinates, which shifted whenever the
-// page was scrolled). It spans 20px beyond the sides, starts 7px below the first row and ends 36px
-// below the last row. Rows are pulled up by 9 x 26.5% of a bubble's height, so the last row ends at
-// 7.615 of the 10 bubble heights the container is laid out with: bottom = 23.85% - 36px.
+// The board plate under the bubbles. Positioned in CSS so it always moves with the board. It spans
+// 20px beyond the sides, starts 7px below the first row and ends 36px below the last row.
 .game-container::before {
   content: '';
   position: absolute;
   left: -20px;
   right: -20px;
   top: 7px;
-  bottom: calc(23.85% - 36px);
+  bottom: -36px;
   z-index: -1;
   background: url("/bg.png") center / 100% 100% no-repeat;
   pointer-events: none;
@@ -91,71 +83,6 @@
     width: 100%;
   }
 }
-
-
-@keyframes sinusoidalHover {
-  0%, 100% {
-    transform: translateY(var(--translateY));
-  }
-  25% {
-    transform: translateY(calc(var(--translateY) - 8px));
-  }
-  50% {
-    transform: translateY(var(--translateY));
-  }
-  75% {
-    transform: translateY(calc(var(--translateY) - 8px));
-  }
-}
-
-@keyframes sinusoidalLeave {
-  0% {
-    transform: translateY(currentPosition);
-  }
-  25% {
-    transform: translateY(calc(var(--translateY) - 6px));
-    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
-  }
-  50% {
-    transform: translateY(calc(var(--translateY) - 4px));
-    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
-  }
-  75% {
-    transform: translateY(calc(var(--translateY) - 2px));
-    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
-  }
-  100% {
-    transform: translateY(var(--translateY));
-  }
-}
-
-
-.item {
-  position: relative;
-  width: 100%;
-  z-index: 10;
-
-  height: auto;
-  user-select: none;
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  transform: translateY(var(--translateY));
-
-  &:hover {
-    cursor: pointer;
-  }
-
-  // Outline in the viewer's colour (--hover-color, set on .game-container). drop-shadow follows the
-  // bubble's transparent outline like the old white stroke image did. Opened bubbles keep their
-  // owner's glow on hover: the .opened rules below are more specific.
-  &:hover,
-  &.hovered {
-    filter: drop-shadow(0 0 1.5px var(--hover-color)) drop-shadow(0 0 1.5px var(--hover-color))
-      drop-shadow(0 0 5px var(--hover-color));
-  }
-}
-
 
 .toolbox {
   height: 55vh;
@@ -384,63 +311,6 @@
         }
       }
     }
-  }
-}
-
-.item.lifted {
-  transform: translateY(-15px);
-}
-
-// Opened bubbles glow in the colour of the player who opened them (--owner-color).
-// drop-shadow follows the bubble's transparent outline instead of drawing a box.
-// Opening or closing a bubble flips it (see GameField). !important keeps the flip over the hover
-// animation, which is set inline while the cursor is on the bubble that was just clicked.
-.item.flipping {
-  animation: bubbleFlip 320ms ease-in-out !important;
-}
-
-@keyframes bubbleFlip {
-  0%, 100% {
-    transform: translateY(var(--translateY)) scaleX(1);
-  }
-  50% {
-    transform: translateY(var(--translateY)) scaleX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .item.flipping {
-    animation: none !important;
-  }
-}
-
-// Found pairs are strongly muted so the cells still in play stand out; a thin glow keeps the
-// owner's colour readable. Hover brings a pair back to full contrast.
-.item.opened.matched {
-  opacity: 0.35;
-  filter: grayscale(0.7) brightness(0.8) drop-shadow(0 0 2px var(--owner-color));
-  transition: opacity 0.2s, filter 0.2s;
-}
-
-.item.opened.pending {
-  filter: drop-shadow(0 0 4px var(--owner-color)) drop-shadow(0 0 10px var(--owner-color));
-  animation: ownerPulse 1.2s ease-in-out infinite;
-}
-
-// Hovering an opened bubble outlines it and its pair more strongly, in the owner's colour.
-.item.opened:hover,
-.item.opened.hovered {
-  opacity: 1;
-  filter: drop-shadow(0 0 2px var(--owner-color)) drop-shadow(0 0 2px var(--owner-color))
-    drop-shadow(0 0 12px var(--owner-color));
-}
-
-@keyframes ownerPulse {
-  0%, 100% {
-    filter: drop-shadow(0 0 4px var(--owner-color)) drop-shadow(0 0 10px var(--owner-color));
-  }
-  50% {
-    filter: drop-shadow(0 0 6px var(--owner-color)) drop-shadow(0 0 22px var(--owner-color));
   }
 }
 
@@ -770,4 +640,13 @@
   .results-overlay, .results-dialog {
     animation: none;
   }
+}
+
+// Shown on the board when WebGL cannot be started.
+.board-error {
+  position: relative;
+  margin: 0;
+  padding: 40% 24px 0;
+  text-align: center;
+  color: #fff;
 }
