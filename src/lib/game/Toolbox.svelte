@@ -89,8 +89,7 @@
             socket.emit('chatMessage', {
                 message: messageContent,
                 gameUUID: roomId,
-                username: currentUser,
-                token: getCookie('token')
+                username: currentUser
             });
 
             canSend = false;

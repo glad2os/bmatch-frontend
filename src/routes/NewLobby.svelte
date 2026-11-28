@@ -92,13 +92,11 @@
                 gameUUID: (data) => {
                     uuid = data;
                     window.location.href=`/game/${data}`;
+                },
+                lobbyID,
+                onAuthError: () => {
+                    window.location.href = '/login';
                 }
-            });
-
-            joinLobby(socket, {
-                id: socket.id,
-                token: getCookie('token'),
-                lobbyID: lobbyID
             });
 
         } else {
@@ -115,7 +113,6 @@
         if (players.length < 4) {
             joinLobby(socket, {
                     type: "Bot",
-                    token: getCookie('token'),
                     lobbyID: lobbyID
                 }
             );
@@ -124,10 +121,7 @@
 
     function requestGame() {
         if (players.length === 4) {
-            generateGame(socket, {
-                    token: getCookie('token'),
-                }
-            );
+            generateGame(socket, {});
         }
     }
 

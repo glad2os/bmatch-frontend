@@ -1,5 +1,5 @@
-import { io } from 'socket.io-client';
-import config from '../utils/config.js';  // Обновите путь, если путь к config.js отличается
+import config from '../utils/config.js';
+import { connectSocket } from './connectSocket.js';
 
 export function initializeLobbySocket({
     onPlayerListUpdated,
@@ -8,12 +8,18 @@ export function initializeLobbySocket({
     userExist,
     gameRedirect,
     gameUUID,
-    activeGame
+    activeGame,
+    lobbyID,
+    onAuthError
 }) {
 
-    let wsUrl = config.wsLobbyUrl;
+    const socket = connectSocket(config.wsLobbyUrl, { onAuthError });
 
-    const socket = io.connect(`${wsUrl}/`);
+    // Join on every connect: the server keeps the seat for a few seconds after a disconnect, and a
+    // reconnected socket has a new id that is not in the lobby room yet.
+    socket.on('connect', () => {
+        socket.emit('join', { lobbyID });
+    });
 
     socket.on('playerList', playerList => {
         let currentLobbyPlayers = JSON.parse(playerList.Players || '[]');
