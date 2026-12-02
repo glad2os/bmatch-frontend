@@ -6,7 +6,9 @@
     import {onMount} from "svelte";
     import {getCookie} from "../utils/cookies.js";
     import {getProfile} from "../utils/getProfile.js";
-    import {initializeGameSocket, joinGame} from "./../webSocket/gameSocket.js";
+    import {initializeGameSocket, requestGameState} from "./../webSocket/gameSocket.js";
+    import {applyGameAction, emptyBoard} from "./board.js";
+    import {emitWithAnswer} from "./../webSocket/connectSocket.js";
     import guestSvg from "./../../assets/guest.svg";
     import {playerColor, playerKey} from "./playerColors.js";
     import ConfirmDialog from "./ConfirmDialog.svelte";
@@ -52,10 +54,40 @@
     let timerInterval;
     let totalSeconds;
 
-    function sendOpenedBubble(bubbleId) {
-        if (socket && isYourTurn) {
-            socket.emit('sendOpenedBubble', {bubbleId: bubbleId, token: getCookie('token'), gameUUID: room});
+    // Game version: the actionId of the latest action this client knows. Each move carries the version
+    // it was made for, so the server refuses a move made for a board that has changed since ('stale').
+    // A second click sent before the answer to the first is made for the version the first one creates.
+    let actionId = 0;
+    let lastMoveFor = -1;
+
+    // Found pairs come as changes; a change that does not fit the board means one was missed, and the
+    // whole board is asked for again. Changes are ignored until it arrives (also after a reconnect).
+    let board = emptyBoard;
+    let awaitingBoard = true;
+
+    function resyncBoard() {
+        if (awaitingBoard) return;
+        awaitingBoard = true;
+        console.warn('Board out of sync, asking for it again');
+        requestGameState(socket, room);
+    }
+
+    function knowVersion(id) {
+        if (Number.isInteger(id)) actionId = Math.max(actionId, id);
+    }
+
+    async function sendOpenedBubble(bubbleId) {
+        if (!socket || !isYourTurn) return;
+        const movedFor = Math.max(actionId, lastMoveFor + 1);
+        lastMoveFor = movedFor;
+        const answer = await emitWithAnswer(socket, 'sendOpenedBubble', {bubbleId, gameUUID: room, actionId: movedFor});
+        if (answer?.ok) return;
+        // Not applied, offline or no answer: the next move starts from the server's version.
+        if (answer) {
+            knowVersion(answer.actionId);
+            console.warn('Move refused:', answer.reason);
         }
+        lastMoveFor = -1;
     }
 
     function toOpenBubble(bubbleData, matched) {
@@ -114,7 +146,7 @@
         if (destroyed) return;
         socket = initializeGameSocket({
             onPlayerListUpdated: (data) => {
-                // The list is re-sent after every bot move (bots' chances change); keep the measured latency.
+                // Sent on join and when a seat changes; keep the measured latency.
                 const latencyByKey = Object.fromEntries(players.map(player => [playerKey(player.type, player.userId), player.latency]));
                 players = data.map((player, index) => ({
                     ...player,
@@ -125,6 +157,9 @@
                     isActive: playerKey(player.type, player.id) === currentPlayerKey,
                     img: {guestSvg}
                 }));
+            },
+            onBotProgress: ({id, findProgress}) => {
+                players = players.map(player => player.type === 'Bot' && player.userId === id ? {...player, findProgress} : player);
             },
             onReceiveMessage: (data) => {
                 messages = [...messages, {username: data.username, content: data.message}];
@@ -143,7 +178,17 @@
                 }
             },
             gameAction: (data) => {
-                matchedBubbles = data.openBubbles;
+                const isBoard = Array.isArray(data.openBubbles);
+                if (awaitingBoard && !isBoard) return;
+                const next = applyGameAction(board, data);
+                if (!next) {
+                    resyncBoard();
+                    return;
+                }
+                board = next;
+                if (isBoard) awaitingBoard = false;
+                knowVersion(data.actionId);
+                matchedBubbles = board.matched;
                 matchedBubbles.forEach(bubble => pendingBubbles.delete(parseInt(bubble.bubbleId)));
                 // The first pick of a turn in progress (e.g. when joining mid-turn) belongs to the sender.
                 // After a miss the server already clears it, so bubbles waiting for closeBubbles stay pending.
@@ -203,14 +248,24 @@
                 if (!currentPlayer) return;
                 players = players.map(player => ({...player, isActive: player === currentPlayer}));
                 isYourTurn = profileId !== null && profileId === currentPlayer.userId && currentPlayer.type !== 'Bot';
+            },
+            gameUUID: room,
+            onConnected: (reconnected) => {
+                awaitingBoard = true;
+                if (!reconnected) return;
+                // Events sent while offline are lost (e.g. closeBubbles after a miss): drop the turn's
+                // picks, the join answer brings the current board again.
+                pendingBubbles.clear();
+                lastMoveFor = -1;
+                renderBubbles();
+            },
+            onJoined: (answer) => {
+                if (answer?.ok) knowVersion(answer.actionId);
+            },
+            onAuthError: () => {
+                alert('Your session has expired, please sign in again');
+                window.location.href = '/login';
             }
-        });
-
-
-        joinGame(socket, {
-            id: socket.id,
-            token: getCookie('token'),
-            gameUUID: room
         });
 
         document.addEventListener('keydown', handleUserPause);
@@ -246,11 +301,10 @@
             return;
         }
         leaving = true;
-        const token = getCookie('token');
         if (exitChatMessage) {
-            socket.emit('chatMessage', {message: exitChatMessage, gameUUID: room, token});
+            socket.emit('chatMessage', {message: exitChatMessage, gameUUID: room});
         }
-        socket.emit('leaveGame', {gameUUID: room, token});
+        socket.emit('leaveGame', {gameUUID: room});
         // Leave even if the confirmation (leftGame) does not arrive.
         setTimeout(goHome, 3000);
     }
@@ -265,11 +319,7 @@
     function handleUserPause(event) {
         if (event.key === "F9" || event.keyCode === 120) { // 120 это код клавиши F9
             if (socket) {
-                socket.emit('userPause', {
-                    id: socket.id,
-                    token: getCookie('token'),
-                    gameUUID: room
-                });
+                socket.emit('userPause', {gameUUID: room});
             }
         }
     }
