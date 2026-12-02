@@ -17,7 +17,14 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.30-alpine
 
 USER root
-RUN apk upgrade --no-cache
+# The base image pins nginx (and its dynamic modules) to the version it shipped with, so apk upgrade
+# cannot pull nginx security fixes. Take nginx from the same nginx.org repo (its key is already in the
+# image; the @nginx tag keeps Alpine's own nginx build out) and drop the modules: nothing loads them.
+RUN echo "@nginx https://nginx.org/packages/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/main" >> /etc/apk/repositories \
+    && apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+    && apk add --no-cache nginx@nginx \
+    && apk upgrade --no-cache \
+    && rm -f /etc/nginx/*.apk-new /etc/nginx/conf.d/*.apk-new
 USER 101
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
