@@ -1,6 +1,6 @@
 <script>
     import "../styles/auth.scss";
-    import {apiSignUp, getProfile} from "../lib/utils/getProfile.js";
+    import {apiSignUp} from "../lib/utils/getProfile.js";
     import {navigate} from "svelte-routing";
     import {locale, translate} from "../lib/i18n.js";
     $: t = key => translate($locale, key);
