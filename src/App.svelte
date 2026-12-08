@@ -11,6 +11,8 @@
     import Profile from "./routes/Profile.svelte";
     import Me from "./routes/Me.svelte";
     import NotFound from "./routes/NotFound.svelte";
+    import Leaderboard from "./routes/Leaderboard.svelte";
+    import Replay from "./routes/Replay.svelte";
 </script>
 
 <Router>
@@ -24,6 +26,8 @@
     <Route path="/create-lobby/:room" component={NewLobby}/>
     <Route path="/me" component={Me}/>
     <Route path="/profile/:user_id" component={Profile}/>
+    <Route path="/leaderboard" component={Leaderboard}/>
+    <Route path="/replay/:uuid" component={Replay}/>
     <Route path="/*" let:params>
         <NotFound />
     </Route>

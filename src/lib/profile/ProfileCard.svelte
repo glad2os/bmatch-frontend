@@ -3,7 +3,8 @@
     import guestSvg from "../../assets/guest.svg";
     import Pentagon from "./Pentagon.svelte";
     import {PROFILE_BACKGROUNDS, profileBackground} from "./backgrounds.js";
-    import {apiChangePassword, apiPlayerStats, apiUpdateProfile} from "../utils/getProfile.js";
+    import {apiChangePassword, apiPlayerStats, apiPublicReplays, apiUpdateProfile} from "../utils/getProfile.js";
+    import {Link} from "svelte-routing";
     import {onMount} from "svelte";
 
     // Own profile (editable, from /api/user/profile) or a public one (/api/user/public/:id).
@@ -30,10 +31,15 @@
 
     // Game analytics averages (null until loaded or when the player has no analysed games).
     let stats = null;
+    let matches = [];
     onMount(async () => {
         if (profile?.id == null) return;
-        const {ok, data} = await apiPlayerStats(profile.id);
-        if (ok && data?.games > 0) stats = data;
+        const [statsResult, matchesResult] = await Promise.all([
+            apiPlayerStats(profile.id),
+            apiPublicReplays(profile.id)
+        ]);
+        if (statsResult.ok && statsResult.data?.games > 0) stats = statsResult.data;
+        if (matchesResult.ok) matches = matchesResult.data.games ?? [];
     });
     $: signedDelta = stats?.lastMmrDelta == null ? null : (stats.lastMmrDelta > 0 ? `+${stats.lastMmrDelta}` : `${stats.lastMmrDelta}`);
 
@@ -268,6 +274,20 @@
                             style="background: {value};" on:click={() => draft.background = key}></button>
                 {/each}
             </div>
+        {/if}
+
+        <h2>Matches</h2>
+        {#if matches.length}
+            <ul class="profile-links">
+                {#each matches as match}
+                    <li>
+                        <Link to={`/replay/${match.gameUuid}`}>{new Date(match.finishedAt).toLocaleString()}</Link>
+                        {#if match.debug}<em>debug</em>{/if}
+                    </li>
+                {/each}
+            </ul>
+        {:else}
+            <p class="profile-empty">No saved games yet</p>
         {/if}
 
         {#if editable}

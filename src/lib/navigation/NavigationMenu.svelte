@@ -66,6 +66,7 @@
         <NavItem to="/faq" label="How to play"/>
         <NavItem to="{lobbylink}" label="Create a lobby"/>
         <NavItem to="/rules" label="Rules"/>
+        <NavItem to="/leaderboard" label="Leaderboard"/>
     </div>
     <div class="right">
         {#if signInVisible}

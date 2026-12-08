@@ -120,3 +120,15 @@ export function apiPublicProfile(userId) {
 export function apiPlayerStats(userId) {
     return sendJson(`/api/user/public/${encodeURIComponent(userId)}/stats`, 'GET');
 }
+
+export function apiLeaderboard(limit = 50) {
+    return sendJson(`/api/user/leaderboard?limit=${encodeURIComponent(limit)}`, 'GET');
+}
+
+export function apiPublicReplays(userId) {
+    return sendJson(`/api/user/public/${encodeURIComponent(userId)}/replays`, 'GET');
+}
+
+export function apiReplay(gameUuid) {
+    return sendJson(`/api/user/replay/${encodeURIComponent(gameUuid)}`, 'GET');
+}
