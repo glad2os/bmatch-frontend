@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-    <title>Bubble Match: Leaderboard</title>
+    <title>Bubble Match: {t('leaderboard')}</title>
 </svelte:head>
 
 <NavigationMenu/>

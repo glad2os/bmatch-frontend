@@ -1,5 +1,7 @@
 <script>
     import "../styles/not-found.scss";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
     function goHome(){
         window.location.href='/';
     }
@@ -7,9 +9,9 @@
 
 <div class="wrapper page-missing">
     <div class="left">
-        <div class="label">Something<br/>went missing</div>
-        <p>You didn't break the internet, but we can’t find what you're looking for.</p>
-        <div class="button" on:click={goHome}>Go Homepage</div>
+        <div class="label">{t('notFoundLabel')}</div>
+        <p>{t('notFoundText')}</p>
+        <div class="button" on:click={goHome}>{t('goHomepage')}</div>
     </div>
     <div class="right">
         <div class="not-found"></div>

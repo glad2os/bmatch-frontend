@@ -3,6 +3,8 @@
     import { getProfile } from "../utils/getProfile.js";
     import { hasSession } from "../utils/cookies.js";
     import { isExitPhrase } from "./exitGame.js";
+    import {locale, translate} from "../i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     export let chatVisible;
     export let toggleChat;
@@ -106,12 +108,12 @@
          on:click={toggleChat}
          role="button"
          tabindex="0"
-         aria-label="Toggle chat"
+         aria-label={t('toggleChat')}
          on:keydown={() => {}}>
         <div class={chatVisible ? 'game-icon' : 'chat-icon'}></div>
     </div>
     <div class="timer">
-        Time left: {(minutes || 0).toString().padStart(2, '0')}:{(seconds || 0).toString().padStart(2, '0')}
+        {t('timeLeft')}: {(minutes || 0).toString().padStart(2, '0')}:{(seconds || 0).toString().padStart(2, '0')}
     </div>
 </div>
 <div class="chat" style="display: {chatVisible ? 'flex' : 'none'};">
@@ -126,7 +128,7 @@
         <input
                 type="text"
                 maxlength="64"
-                placeholder="GG, WP"
+                placeholder={t('chatPlaceholder')}
                 bind:value={messageContent}
                 on:keydown={handleKeyDown}
         />

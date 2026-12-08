@@ -11,6 +11,8 @@
     export let findProgress = null;
     // Players who left the game keep their seat but are greyed out.
     export let left = false;
+    import {locale, translate} from "../i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 </script>
 
 <div class="player-block" class:active={isActive} class:left style="--player-color: {color};">
@@ -27,9 +29,9 @@
         </div>
         <div class="latency-block">
             {#if left}
-                <div class="left-label">Left</div>
+                <div class="left-label">{t('left')}</div>
             {:else if type === 'Bot' && findProgress != null}
-                <div class="chance" title="Progress towards a guaranteed pair: the closer to 100%, the more likely the bot finds one">
+                <div class="chance" title={t('botProgress')}>
                     <div class="chance-value">{findProgress}%</div>
                     <div class="chance-bar"><span style="width: {findProgress}%;"></span></div>
                 </div>

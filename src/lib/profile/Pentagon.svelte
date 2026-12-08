@@ -3,13 +3,15 @@
     // stats: {axisKey: 0..1 or null}; without stats only the empty grid is drawn.
     export let stats = null;
     export let color = '#38BDF8';
+    import {locale, translate} from "../i18n.js";
+    $: t = key => translate($locale, key);
 
-    const AXES = [
-        {key: 'memory', label: 'Memory'},
-        {key: 'speed', label: 'Speed'},
-        {key: 'accuracy', label: 'Accuracy'},
-        {key: 'streaks', label: 'Streaks'},
-        {key: 'consistency', label: 'Consistency'}
+    $: AXES = [
+        {key: 'memory', label: t('memory')},
+        {key: 'speed', label: t('speed')},
+        {key: 'accuracy', label: t('accuracy')},
+        {key: 'streaks', label: t('streaks')},
+        {key: 'consistency', label: t('consistency')}
     ];
     const RADIUS = 50;
 
@@ -30,7 +32,7 @@
 
 <figure class="pentagon">
     <svg viewBox="-96 -72 192 158" role="img"
-         aria-label={stats ? 'Player statistics: ' + AXES.map(axis => `${axis.label} ${percent(stats[axis.key])}`).join(', ') : 'Player statistics'}>
+         aria-label={stats ? AXES.map(axis => `${axis.label} ${percent(stats[axis.key])}`).join(', ') : t('noStats')}>
         {#each rings as ring}
             <polygon points={ring} class="pentagon-ring"/>
         {/each}
@@ -48,6 +50,6 @@
         {/if}
     </svg>
     {#if !values}
-        <figcaption>No stats yet</figcaption>
+        <figcaption>{t('noStats')}</figcaption>
     {/if}
 </figure>

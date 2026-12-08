@@ -7,6 +7,8 @@
     import {onMount, onDestroy} from "svelte";
     import {initializeLobbySocket, joinLobby, generateGame} from '../lib/webSocket/lobbySocket.js';
     import {copyToClipboard} from "./../lib/utils/uiHelpers.js";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     let socket;
     let destroyed = false;
@@ -130,7 +132,7 @@
 </script>
 
 <svelte:head>
-    <title>Lobby: #{username}</title>
+    <title>{t('lobby')}: #{username}</title>
 </svelte:head>
 
 <NavigationMenu></NavigationMenu>
@@ -158,26 +160,26 @@
 
     <div class="lobby-toolbox" style="display: {isLobbyRemoved ? 'none' : 'flex'}">
         {#if activeGameUUID}
-            <p class="active-game">You are still in a running game.</p>
+            <p class="active-game">{t('stillInGame')}</p>
             <a class="button return-to-game" href="/game/{activeGameUUID}">
-                <p>Return to game</p>
+                <p>{t('returnToGame')}</p>
             </a>
         {/if}
 
         <div class="button" on:click={copyToClipboard}>
-            <p>Copy link</p>
+            <p>{t('copyLink')}</p>
         </div>
 
         <div class="button" on:click={addBot} style="display: {addBotVisible ? 'flex' : 'none'};">
-            <p>Add bot</p>
+            <p>{t('addBot')}</p>
         </div>
 
         <div class="button" on:click={requestGame} style="display: {startGameVisible ? 'flex' : 'none'};">
-            <p>Start game</p>
+            <p>{t('startGame')}</p>
         </div>
 
     </div>
 </div>
 <div class="ready" on:click={redirectGame} style="display: {readyVisible ? 'flex' : 'none'};">
-    READY
+    {t('ready')}
 </div>

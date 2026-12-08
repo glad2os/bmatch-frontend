@@ -3,6 +3,8 @@
     import ProfileCard from "../lib/profile/ProfileCard.svelte";
     import {apiPublicProfile} from "../lib/utils/getProfile.js";
     import {onMount} from "svelte";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     // Public, shareable profile: /profile/<user id>.
     export let user_id;
@@ -18,7 +20,7 @@
 </script>
 
 <svelte:head>
-    <title>Bubble Match: {profile ? profile.username : 'Profile'}</title>
+    <title>Bubble Match: {profile ? profile.username : t('profile')}</title>
 </svelte:head>
 
 <NavigationMenu/>
@@ -26,8 +28,8 @@
     {#if profile}
         <ProfileCard {profile}/>
     {:else if notFound}
-        <p class="profile-loading">Profile not found</p>
+        <p class="profile-loading">{t('profileNotFound')}</p>
     {:else}
-        <p class="profile-loading">Loading…</p>
+        <p class="profile-loading">{t('loading')}</p>
     {/if}
 </div>

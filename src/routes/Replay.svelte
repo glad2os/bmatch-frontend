@@ -3,6 +3,8 @@
     import NavigationMenu from "../lib/navigation/NavigationMenu.svelte";
     import {apiReplay} from "../lib/utils/getProfile.js";
     import {onMount, onDestroy} from "svelte";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     export let uuid;
 
@@ -76,25 +78,25 @@
 </script>
 
 <svelte:head>
-    <title>Bubble Match: Replay</title>
+    <title>Bubble Match: {t('replay')}</title>
 </svelte:head>
 
 <NavigationMenu/>
 <div class="wrapper profile-page">
     <section class="profile-card">
         <header class="profile-main-header">
-            <h1>Replay</h1>
+            <h1>{t('replay')}</h1>
             <div class="profile-actions">
-                <button class="profile-button secondary" on:click={() => step = Math.max(0, step - 1)}>Back</button>
-                <button class="profile-button" on:click={togglePlay}>{playing ? 'Pause' : 'Play'}</button>
-                <button class="profile-button secondary" on:click={() => step = Math.min(maxStep, step + 1)}>Next</button>
+                <button class="profile-button secondary" on:click={() => step = Math.max(0, step - 1)}>{t('back')}</button>
+                <button class="profile-button" on:click={togglePlay}>{playing ? t('pause') : t('play')}</button>
+                <button class="profile-button secondary" on:click={() => step = Math.min(maxStep, step + 1)}>{t('next')}</button>
             </div>
         </header>
         {#if error}
             <p class="profile-message error">{error}</p>
         {:else if replay}
-            <p>{replay.players && JSON.parse(replay.players).length} players · step {step} / {maxStep}
-                {#if replay.debug}<em>(debug game)</em>{/if}</p>
+            <p>{t('playersCount', {count: replay.players ? JSON.parse(replay.players).length : 0})} · {t('stepOf', {step, total: maxStep})}
+                {#if replay.debug}<em>{t('debugGame')}</em>{/if}</p>
             <div class="replay-board">
                 {#each cells as cell}
                     <div class="replay-cell" class:matched={cell.matched}>
@@ -103,7 +105,7 @@
                 {/each}
             </div>
         {:else}
-            <p class="profile-loading">Loading…</p>
+            <p class="profile-loading">{t('loading')}</p>
         {/if}
     </section>
 </div>

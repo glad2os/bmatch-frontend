@@ -3,6 +3,8 @@
     import {createEventDispatcher, onDestroy, onMount} from 'svelte';
     import {UNKNOWN_OWNER_COLOR} from './playerColors.js';
     import {BOARD_ASPECT, CELL_COUNT} from './board/geometry.js';
+    import {locale, translate} from "../i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     export let openBubbles = [];
     export let isYourTurn = false;
@@ -73,6 +75,6 @@
 
 <div class="game-container" bind:this={host} style="aspect-ratio: {1 / BOARD_ASPECT};">
     {#if failed}
-        <p class="board-error">The game board needs WebGL. Please enable hardware acceleration or try another browser.</p>
+        <p class="board-error">{t('boardError')}</p>
     {/if}
 </div>

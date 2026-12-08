@@ -13,6 +13,8 @@
     import {playerColor, playerKey} from "./playerColors.js";
     import ConfirmDialog from "./ConfirmDialog.svelte";
     import GameOverDialog from "./GameOverDialog.svelte";
+    import {locale, translate} from "../i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     let socket;
     let players = [];
@@ -171,7 +173,7 @@
             },
             onUserExist: () => {
                 socket.disconnect();
-                alert("Disconnected")
+                alert(t('disconnected'))
             },
             onPing: (latency) => {
                 let currentIndex = players.findIndex(u => u.userId === profileId);
@@ -205,7 +207,7 @@
                 renderBubbles();
             },
             userAlreadyInGame: (data) => {
-                alert(`You are signed in game ${data}`)
+                alert(t('alreadyInGame', {game: data}))
             },
             timeRequested: (data) => {
                 console.log(data);
@@ -265,7 +267,7 @@
                 if (answer?.ok) knowVersion(answer.actionId);
             },
             onAuthError: () => {
-                alert('Your session has expired, please sign in again');
+                alert(t('sessionExpired'));
                 window.location.href = '/login';
             }
         });
@@ -349,7 +351,7 @@
 <div class="wrapper game" style={gameStyle}>
     <div class="bg">
         {#if debugMode}
-            <div class="debug-badge" role="status">Debug · every turn is played automatically</div>
+            <div class="debug-badge" role="status">{t('debugBadge')}</div>
         {/if}
         <GameField {openBubbles} {playerColors} {hoverColor} on:bubbleClicked={e => sendOpenedBubble(e.detail)}
                    isYourTurn={isYourTurn && !debugMode}/>
@@ -369,11 +371,11 @@
                     on:close={() => resultsVisible = false}
                     on:home={goHome}/>
 {:else if gameResult}
-    <button type="button" class="results-reopen" on:click={() => resultsVisible = true}>Results</button>
+    <button type="button" class="results-reopen" on:click={() => resultsVisible = true}>{t('results')}</button>
 {/if}
 
 {#if exitConfirmVisible}
-    <ConfirmDialog message="Are you sure you want to exit the game?"
+    <ConfirmDialog message={t('exitQuestion')} confirmLabel={t('exit')} cancelLabel={t('stay')}
                    on:confirm={confirmExit}
                    on:cancel={() => exitConfirmVisible = false}/>
 {/if}

@@ -65,7 +65,7 @@
     function addLink() {
         const link = newLink.trim();
         if (!LINK_PATTERN.test(link)) {
-            error = 'A link must start with http:// or https://';
+            error = t('linkInvalid');
             return;
         }
         if (draft.links.length >= MAX_LINKS) {
@@ -83,7 +83,7 @@
 
     async function save() {
         if (!USERNAME_PATTERN.test(draft.username)) {
-            error = 'Username: 3-50 letters, digits, "_", "." or "-"';
+            error = t('usernameInvalid');
             return;
         }
         saving = true;
@@ -97,7 +97,7 @@
         });
         saving = false;
         if (!ok) {
-            error = data?.message ?? 'Could not save the profile';
+            error = data?.message ?? t('profileSaveError');
             return;
         }
         profile = data;
@@ -107,34 +107,34 @@
             window.location.reload();
             return;
         }
-        notice = 'Profile saved';
+        notice = t('profileSaved');
     }
 
     async function changePassword() {
         passwordError = passwordNotice = '';
         if (newPassword.length < 6 || newPassword.length > 72) {
-            passwordError = 'The new password must be 6-72 characters';
+            passwordError = t('passwordTooShort');
             return;
         }
         if (newPassword !== confirmPassword) {
-            passwordError = 'The passwords do not match';
+            passwordError = t('passwordsNotMatch');
             return;
         }
         const {ok, data} = await apiChangePassword(currentPassword, newPassword);
         if (!ok) {
-            passwordError = data?.message ?? 'Could not change the password';
+            passwordError = data?.message ?? t('passwordChangeError');
             return;
         }
         currentPassword = newPassword = confirmPassword = '';
         passwordOpen = false;
-        passwordNotice = 'Password changed';
+        passwordNotice = t('passwordChanged');
     }
 
     async function share() {
         const url = `${window.location.origin}/profile/${profile.id}`;
         try {
             await navigator.clipboard.writeText(url);
-            notice = 'Profile link copied';
+            notice = t('linkCopied');
         } catch {
             notice = url;
         }
@@ -163,13 +163,13 @@
             {#if stats}
                 <div class="profile-stats">
                     <div>
-                        Performance <strong>{stats.performance == null ? '—' : Math.round(stats.performance * 100)}</strong>
-                        · {stats.debugOnly ? stats.games : stats.ratedGames} {(stats.debugOnly ? stats.games : stats.ratedGames) === 1 ? 'game' : 'games'}
+                        {t('performance')} <strong>{stats.performance == null ? '—' : Math.round(stats.performance * 100)}</strong>
+                        · {stats.debugOnly ? stats.games : stats.ratedGames} {t((stats.debugOnly ? stats.games : stats.ratedGames) === 1 ? 'game' : 'games')}
                     </div>
                     {#if stats.debugOnly}
-                        <div class="profile-stats-note">Debug games only · not rated</div>
+                        <div class="profile-stats-note">{t('debugOnly')}</div>
                     {:else if signedDelta !== null && stats.lastRated}
-                        <div>Last game <strong class:gain={stats.lastMmrDelta > 0} class:loss={stats.lastMmrDelta < 0}>{signedDelta} MMR</strong></div>
+                        <div>{t('lastGame')} <strong class:gain={stats.lastMmrDelta > 0} class:loss={stats.lastMmrDelta < 0}>{signedDelta} MMR</strong></div>
                     {/if}
                 </div>
             {/if}
@@ -178,18 +178,18 @@
 
     <section class="profile-main">
         <header class="profile-main-header">
-            <h1>{editable ? 'Profile settings' : profile.username}</h1>
+            <h1>{editable ? t('profileSettingsTitle') : profile.username}</h1>
             <div class="profile-actions">
-                <button type="button" class="profile-button secondary" on:click={share}>Share</button>
+                <button type="button" class="profile-button secondary" on:click={share}>{t('share')}</button>
                 {#if editable && !editing}
-                    <button type="button" class="profile-button" on:click={startEdit}>Edit</button>
+                    <button type="button" class="profile-button" on:click={startEdit}>{t('edit')}</button>
                 {/if}
                 {#if editing}
                     <button type="button" class="profile-button secondary" on:click={() => editing = false}
-                            disabled={saving}>Cancel
+                            disabled={saving}>{t('cancel')}
                     </button>
                     <button type="button" class="profile-button" on:click={save} disabled={saving}>
-                        {saving ? 'Saving…' : 'Save'}
+                        {saving ? t('saving') : t('save')}
                     </button>
                 {/if}
             </div>
@@ -200,7 +200,7 @@
 
         <div class="profile-fields">
             <label class="profile-field">
-                <span>Username</span>
+                <span>{t('usernameLabel')}</span>
                 {#if editing}
                     <input type="text" bind:value={draft.username} maxlength="50" autocomplete="username">
                 {:else}
@@ -208,7 +208,7 @@
                 {/if}
             </label>
             <label class="profile-field">
-                <span>First name</span>
+                <span>{t('firstName')}</span>
                 {#if editing}
                     <input type="text" bind:value={draft.firstName} maxlength="50" autocomplete="given-name">
                 {:else}
@@ -216,7 +216,7 @@
                 {/if}
             </label>
             <label class="profile-field">
-                <span>Second name</span>
+                <span>{t('lastName')}</span>
                 {#if editing}
                     <input type="text" bind:value={draft.lastName} maxlength="50" autocomplete="family-name">
                 {:else}
@@ -225,7 +225,7 @@
             </label>
             {#if editable}
                 <label class="profile-field">
-                    <span>Birthday</span>
+                    <span>{t('birthday')}</span>
                     {#if editing}
                         <input type="date" bind:value={draft.birthday} max={new Date().toISOString().slice(0, 10)}>
                     {:else}
@@ -233,20 +233,20 @@
                     {/if}
                 </label>
                 <div class="profile-field">
-                    <span>Email</span>
+                    <span>{t('email')}</span>
                     <strong>{profile.email}</strong>
                 </div>
             {/if}
         </div>
 
-        <h2>Links to your accounts</h2>
+        <h2>{t('linksHeading')}</h2>
         {#if editing}
             <ul class="profile-links editing">
                 {#each draft.links as link, index}
                     <li>
                         <span>{link}</span>
                         <button type="button" class="profile-button secondary small" on:click={() => removeLink(index)}>
-                            Remove
+                            {t('remove')}
                         </button>
                     </li>
                 {/each}
@@ -254,7 +254,7 @@
             {#if draft.links.length < MAX_LINKS}
                 <form class="profile-add-link" on:submit|preventDefault={addLink}>
                     <input type="url" bind:value={newLink} placeholder="https://github.com/you" maxlength="200">
-                    <button type="submit" class="profile-button secondary">Add link</button>
+                    <button type="submit" class="profile-button secondary">{t('addLink')}</button>
                 </form>
             {/if}
         {:else if links.length}
@@ -264,12 +264,12 @@
                 {/each}
             </ul>
         {:else}
-            <p class="profile-empty">No links yet</p>
+            <p class="profile-empty">{t('noLinks')}</p>
         {/if}
 
         {#if editing}
-            <h2>Background</h2>
-            <div class="profile-backgrounds" role="radiogroup" aria-label="Profile background">
+            <h2>{t('background')}</h2>
+            <div class="profile-backgrounds" role="radiogroup" aria-label={t('profileBackground')}>
                 {#each Object.entries(PROFILE_BACKGROUNDS) as [key, value]}
                     <button type="button" class="profile-swatch" class:selected={draft.background === key}
                             role="radio" aria-checked={draft.background === key} aria-label={key}
@@ -284,7 +284,7 @@
                 {#each matches as match}
                     <li>
                         <Link to={`/replay/${match.gameUuid}`}>{new Date(match.finishedAt).toLocaleString()}</Link>
-                        {#if match.debug}<em>debug</em>{/if}
+                        {#if match.debug}<em>{t('debug')}</em>{/if}
                     </li>
                 {/each}
             </ul>
@@ -293,35 +293,35 @@
         {/if}
 
         {#if editable}
-            <h2>Password</h2>
+            <h2>{t('password')}</h2>
             {#if passwordNotice}<p class="profile-message" role="status">{passwordNotice}</p>{/if}
             {#if passwordOpen}
                 <form class="profile-password" on:submit|preventDefault={changePassword}>
                     <label class="profile-field">
-                        <span>Current password</span>
+                        <span>{t('currentPassword')}</span>
                         <input type="password" bind:value={currentPassword} autocomplete="current-password" required>
                     </label>
                     <label class="profile-field">
-                        <span>New password</span>
+                        <span>{t('newPassword')}</span>
                         <input type="password" bind:value={newPassword} autocomplete="new-password" required>
                     </label>
                     <label class="profile-field">
-                        <span>Repeat new password</span>
+                        <span>{t('repeatNewPassword')}</span>
                         <input type="password" bind:value={confirmPassword} autocomplete="new-password" required>
                     </label>
                     {#if passwordError}<p class="profile-message error" role="alert">{passwordError}</p>{/if}
                     <div class="profile-actions">
                         <button type="button" class="profile-button secondary" on:click={() => passwordOpen = false}>
-                            Cancel
+                            {t('cancel')}
                         </button>
-                        <button type="submit" class="profile-button">Change password</button>
+                        <button type="submit" class="profile-button">{t('changePassword')}</button>
                     </div>
                 </form>
             {:else}
                 <div class="profile-password-row">
                     <strong>••••••••</strong>
                     <button type="button" class="profile-button secondary" on:click={() => passwordOpen = true}>
-                        Edit password
+                        {t('editPassword')}
                     </button>
                 </div>
             {/if}

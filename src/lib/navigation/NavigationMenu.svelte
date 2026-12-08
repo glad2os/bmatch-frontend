@@ -94,10 +94,10 @@
                             {t('language')}: {$locale === 'ru' ? 'RU' : 'EN'}
                         </button>
                         <span class="profile-dropdown-item disabled" role="menuitem" aria-disabled="true">
-                            Friend List <em>soon</em>
+                            {t('friendList')} <em>{t('soon')}</em>
                         </span>
                         <span class="profile-dropdown-item disabled" role="menuitem" aria-disabled="true">
-                            Matches <em>soon</em>
+                            {t('matches')} <em>{t('soon')}</em>
                         </span>
                     </div>
                 {/if}
