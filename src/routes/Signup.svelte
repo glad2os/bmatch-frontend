@@ -1,7 +1,6 @@
 <script>
     import "../styles/auth.scss";
     import {apiSignUp, getProfile} from "../lib/utils/getProfile.js";
-    import {setCookie} from "../lib/utils/cookies.js";
     import {navigate} from "svelte-routing";
 
     function navigateToLogin() {

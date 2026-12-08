@@ -3,7 +3,7 @@
     import NavigationMenu from "../lib/navigation/NavigationMenu.svelte";
     import guestSvg from "./../assets/guest.svg";
     import {getProfile} from "../lib/utils/getProfile.js";
-    import {getCookie} from "../lib/utils/cookies.js";
+    import {hasSession} from "../lib/utils/cookies.js";
     import {onMount, onDestroy} from "svelte";
     import {initializeLobbySocket, joinLobby, generateGame} from '../lib/webSocket/lobbySocket.js';
     import {copyToClipboard} from "./../lib/utils/uiHelpers.js";
@@ -27,8 +27,8 @@
     let activeGameUUID = null;
 
     onMount(async () => {
-        if (getCookie('token') !== null) {
-            let profile = await getProfile(getCookie('token'));
+        if (hasSession()) {
+            let profile = await getProfile();
             if (destroyed) return;
             if (!profile) { window.location.href = '/login'; return; }
             mmr = profile.mmr;

@@ -1,7 +1,7 @@
 <script>
     import "../styles/auth.scss";
 
-    import {setCookie} from "../lib/utils/cookies.js";
+    import {setSession} from "../lib/utils/cookies.js";
     import {apiLogin, getProfile} from "../lib/utils/getProfile.js";
     import {generateRange} from "../lib/utils/mmr.js";
     import {navigate} from "svelte-routing";
@@ -19,9 +19,9 @@
         let data = await apiLogin(email, password);
 
         if (data?.message) {
-            setCookie('token', data.message)
+            setSession()
 
-            let profile = await getProfile(data.message);
+            let profile = await getProfile();
             if (!profile) { navigate('/login'); return; }
             let roomNumber = `${profile.username}#${generateRange(profile.mmr)}`
             navigate(`/create-lobby/${encodeURIComponent(roomNumber)}`);

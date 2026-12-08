@@ -1,16 +1,14 @@
 <script>
     import "../styles/home.scss";
     import bg from "../assets/bg.png";
-    import { getCookie } from '../lib/utils/cookies.js';
+    import { hasSession } from '../lib/utils/cookies.js';
     import {getProfile} from "../lib/utils/getProfile.js";
     import {generateRange} from "../lib/utils/mmr.js";
     import {navigate} from "svelte-routing";
 
     async function checkCookieAndRedirect() {
-        const userCookie = getCookie('token');
-
-        if (userCookie) {
-            let profile = await getProfile(userCookie);
+        if (hasSession()) {
+            let profile = await getProfile();
             if (!profile) { navigate('/login'); return; }
             let roomNumber = `${profile.username}#${generateRange(profile.mmr)}`
             navigate(`/create-lobby/${encodeURIComponent(roomNumber)}`);

@@ -1,8 +1,8 @@
 <script>
     import "../../styles/logo.scss";
     import NavItem from "./NavItem.svelte";
-    import {getCookie} from "../utils/cookies.js";
-    import {getProfile} from "../utils/getProfile.js";
+    import {hasSession} from "../utils/cookies.js";
+    import {apiLogout, getProfile} from "../utils/getProfile.js";
     import {onMount} from "svelte";
     import {Link} from "svelte-routing";
     import {generateRange} from "../utils/mmr.js";
@@ -28,10 +28,14 @@
     }
 
 
+    async function signOut() {
+        await apiLogout();
+        window.location.href = '/';
+    }
+
     async function loadProfile() {
-        const token = getCookie('token');
-        if (token !== null) {
-            let profile = await getProfile(token);
+        if (hasSession()) {
+            let profile = await getProfile();
             if (!profile) return;
             user = profile.username;
             mmr = profile.mmr;
@@ -44,7 +48,7 @@
 
 
     onMount(() => {
-        if (getCookie('token') !== null) {
+        if (hasSession()) {
             loadProfile();
         }
     });
@@ -79,6 +83,7 @@
                 {#if menuOpen}
                     <div class="profile-dropdown" role="menu">
                         <Link to="/me" class="profile-dropdown-item">Profile Settings</Link>
+                        <button type="button" class="profile-dropdown-item" on:click={signOut}>Sign out</button>
                         <span class="profile-dropdown-item disabled" role="menuitem" aria-disabled="true">
                             Friend List <em>soon</em>
                         </span>

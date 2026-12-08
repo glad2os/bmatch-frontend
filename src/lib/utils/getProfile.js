@@ -1,14 +1,29 @@
 import config from "./config";
+import {clearSession} from "./cookies.js";
 let apiUrl = config.apiUrl
 
-export async function getProfile(token) {
+// The JWT is an HttpOnly cookie, so every call must send credentials. On an
+// expired access cookie, refresh once and retry before giving up.
+async function refreshSession() {
+    const response = await fetch(`${apiUrl}/api/user/refresh`, {
+        method: 'POST',
+        credentials: 'include'
+    });
+    return response.ok;
+}
 
-    const response = await fetch(`${apiUrl}/api/user/profile`, {
+async function request(path, options = {}) {
+    let response = await fetch(`${apiUrl}${path}`, {...options, credentials: 'include'});
+    if (response.status === 401 && await refreshSession()) {
+        response = await fetch(`${apiUrl}${path}`, {...options, credentials: 'include'});
+    }
+    return response;
+}
+
+export async function getProfile() {
+    const response = await request('/api/user/profile', {
         method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        }
+        headers: {'Content-Type': 'application/json'}
     });
 
     switch (response.status) {
@@ -16,6 +31,7 @@ export async function getProfile(token) {
             alert("Server error" + (await response.json()).message);
             return null;
         case 401:
+            clearSession();
             if (!window.location.href.includes('/game/'))
                 window.location.href = '/login';
             return null;
@@ -27,16 +43,11 @@ export async function getProfile(token) {
 }
 
 export async function apiLogin(email, password) {
-
     const response = await fetch(`${apiUrl}/api/user/login`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            email,
-            password,
-        }),
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email, password}),
     });
 
     let data = await response.json();
@@ -50,12 +61,10 @@ export async function apiLogin(email, password) {
 }
 
 export async function apiSignUp(email, password, username) {
-
     const response = await fetch(`${apiUrl}/api/user/create`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
             "username": username,
             "password": password,
@@ -73,13 +82,15 @@ export async function apiSignUp(email, password, username) {
     }
 }
 
-async function sendJson(path, method, token, body) {
-    const response = await fetch(`${apiUrl}${path}`, {
+export async function apiLogout() {
+    clearSession();
+    await fetch(`${apiUrl}/api/user/logout`, {method: 'POST', credentials: 'include'});
+}
+
+async function sendJson(path, method, body) {
+    const response = await request(path, {
         method,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(token ? {'Authorization': `Bearer ${token}`} : {})
-        },
+        headers: {'Content-Type': 'application/json'},
         body: body === undefined ? undefined : JSON.stringify(body)
     });
     let data = null;
@@ -92,12 +103,12 @@ async function sendJson(path, method, token, body) {
 }
 
 // Saves the signed-in user's profile; returns {ok, status, data} with the updated profile or an error message.
-export function apiUpdateProfile(token, profile) {
-    return sendJson('/api/user/profile', 'PUT', token, profile);
+export function apiUpdateProfile(profile) {
+    return sendJson('/api/user/profile', 'PUT', profile);
 }
 
-export function apiChangePassword(token, currentPassword, newPassword) {
-    return sendJson('/api/user/password', 'PUT', token, {currentPassword, newPassword});
+export function apiChangePassword(currentPassword, newPassword) {
+    return sendJson('/api/user/password', 'PUT', {currentPassword, newPassword});
 }
 
 // Public profile, readable without signing in (shared links).

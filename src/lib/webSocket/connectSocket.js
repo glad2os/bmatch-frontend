@@ -1,15 +1,11 @@
 import { io } from 'socket.io-client';
-import { getCookie } from '../utils/cookies.js';
 
-// Opens a Socket.IO connection that sends the JWT once, in the handshake, instead of in every
-// message. The token is read on each (re)connect, so a new login is picked up. Guests connect
-// without one. The server refuses a bad or expired token; the client does not retry that.
+// Opens a Socket.IO connection. The JWT is an HttpOnly cookie, so it goes with the handshake
+// headers instead of an auth field. Guests connect without one. The server refuses a bad or
+// expired token; the client does not retry that.
 export function connectSocket(url, { onAuthError } = {}) {
     const socket = io(`${url}/`, {
-        auth: callback => {
-            const token = getCookie('token');
-            callback(token ? { token } : {});
-        }
+        withCredentials: true
     });
     socket.on('connect_error', error => {
         if (!socket.active) onAuthError?.(error.message);

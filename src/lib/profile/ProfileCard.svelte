@@ -5,7 +5,6 @@
     import {PROFILE_BACKGROUNDS, profileBackground} from "./backgrounds.js";
     import {apiChangePassword, apiPlayerStats, apiUpdateProfile} from "../utils/getProfile.js";
     import {onMount} from "svelte";
-    import {getCookie} from "../utils/cookies.js";
 
     // Own profile (editable, from /api/user/profile) or a public one (/api/user/public/:id).
     export let profile;
@@ -82,7 +81,7 @@
         saving = true;
         error = notice = '';
         const usernameChanged = draft.username !== profile.username;
-        const {ok, data} = await apiUpdateProfile(getCookie('token'), {
+        const {ok, data} = await apiUpdateProfile({
             ...draft,
             firstName: draft.firstName.trim() || null,
             lastName: draft.lastName.trim() || null,
@@ -113,7 +112,7 @@
             passwordError = 'The passwords do not match';
             return;
         }
-        const {ok, data} = await apiChangePassword(getCookie('token'), currentPassword, newPassword);
+        const {ok, data} = await apiChangePassword(currentPassword, newPassword);
         if (!ok) {
             passwordError = data?.message ?? 'Could not change the password';
             return;

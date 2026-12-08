@@ -4,7 +4,7 @@
     import Toolbox from "./Toolbox.svelte";
     import GameField from "./GameField.svelte";
     import {onMount} from "svelte";
-    import {getCookie} from "../utils/cookies.js";
+    import {hasSession} from "../utils/cookies.js";
     import {getProfile} from "../utils/getProfile.js";
     import {initializeGameSocket, requestGameState} from "./../webSocket/gameSocket.js";
     import {applyGameAction, emptyBoard} from "./board.js";
@@ -138,8 +138,8 @@
 
     onMount(async () => {
 
-        if (getCookie('token')) {
-            let profile = await getProfile(getCookie('token'));
+        if (hasSession()) {
+            let profile = await getProfile();
             profileId = profile?.id ?? null;
         }
 

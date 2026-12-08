@@ -1,7 +1,7 @@
 <script>
     import { onMount, onDestroy } from 'svelte';
     import { getProfile } from "../utils/getProfile.js";
-    import { getCookie } from "../utils/cookies.js";
+    import { hasSession } from "../utils/cookies.js";
     import { isExitPhrase } from "./exitGame.js";
 
     export let chatVisible;
@@ -32,8 +32,7 @@
     }
 
     onMount(async () => {
-        const token = getCookie('token');
-        const profile = token ? await getProfile(token) : null;
+        const profile = hasSession() ? await getProfile() : null;
         if (destroyed) return;
         currentUser = profile?.username || 'GUEST';
 

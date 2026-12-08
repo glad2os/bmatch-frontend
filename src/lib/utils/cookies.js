@@ -10,3 +10,16 @@ export function setCookie(name, value, days = 7, path = '/') {
     document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=${path}`;
 }
 
+// The JWT itself is an HttpOnly cookie written by the gateway. This readable
+// marker only drives the UI guards; it carries no secret.
+export function hasSession() {
+    return getCookie('session') !== null;
+}
+
+export function setSession() {
+    setCookie('session', '1');
+}
+
+export function clearSession() {
+    document.cookie = 'session=; Max-Age=0; path=/';
+}
