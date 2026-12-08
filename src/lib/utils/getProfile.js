@@ -4,7 +4,7 @@ let apiUrl = config.apiUrl
 
 // The JWT is an HttpOnly cookie, so every call must send credentials. On an
 // expired access cookie, refresh once and retry before giving up.
-async function refreshSession() {
+export async function refreshSession() {
     const response = await fetch(`${apiUrl}/api/user/refresh`, {
         method: 'POST',
         credentials: 'include'
