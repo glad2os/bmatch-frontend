@@ -13,6 +13,9 @@
     import NotFound from "./routes/NotFound.svelte";
     import Leaderboard from "./routes/Leaderboard.svelte";
     import Replay from "./routes/Replay.svelte";
+    import Forgot from "./routes/Forgot.svelte";
+    import ResetPassword from "./routes/ResetPassword.svelte";
+    import ConfirmEmail from "./routes/ConfirmEmail.svelte";
 </script>
 
 <Router>
@@ -22,6 +25,9 @@
     <Route path="/rules" component={Rules}/>
     <Route path="/login" component={Login}/>
     <Route path="/signup" component={Signup}/>
+    <Route path="/forgot-password" component={Forgot}/>
+    <Route path="/reset-password" component={ResetPassword}/>
+    <Route path="/confirm-email" component={ConfirmEmail}/>
     <Route path="/health" component={Health}/>
     <Route path="/create-lobby/:room" component={NewLobby}/>
     <Route path="/me" component={Me}/>

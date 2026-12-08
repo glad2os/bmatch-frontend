@@ -18,6 +18,7 @@
         let data = await apiSignUp(email, password, username);
 
         if (data?.statusCode === 200) {
+               alert('Account created. Check your email to confirm the address.');
                navigate(`/login`);
         }
     }

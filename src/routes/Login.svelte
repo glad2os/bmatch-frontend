@@ -45,6 +45,7 @@
             <input name="email" bind:value={email} placeholder="Gmail" type="email">
             <input name="password" bind:value={password} placeholder="Password" type="password">
             <button type="submit" class="button">Sign in</button>
+            <div class="grey"><a href="/forgot-password">Forgot password?</a></div>
             <div class="info">
                 <div class="grey">Still not have an account?</div>
                 <div

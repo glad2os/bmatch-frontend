@@ -132,3 +132,15 @@ export function apiPublicReplays(userId) {
 export function apiReplay(gameUuid) {
     return sendJson(`/api/user/replay/${encodeURIComponent(gameUuid)}`, 'GET');
 }
+
+export function apiForgotPassword(email) {
+    return sendJson('/api/user/password/forgot', 'POST', {email});
+}
+
+export function apiResetPassword(token, password) {
+    return sendJson('/api/user/password/reset', 'POST', {token, password});
+}
+
+export function apiConfirmEmail(token) {
+    return sendJson(`/api/user/email/confirm?token=${encodeURIComponent(token)}`, 'GET');
+}
