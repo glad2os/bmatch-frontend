@@ -2,19 +2,33 @@ import config from "./config";
 import {clearSession} from "./cookies.js";
 let apiUrl = config.apiUrl
 
+// Refresh tokens are single-use: a second parallel request would rotate the token again and its
+// 401 would clear the cookies written by the first one. Single-flight keeps every caller on one
+// request while it is in progress.
+let refreshInFlight = null;
+
 // The JWT is an HttpOnly cookie, so every call must send credentials. On an
 // expired access cookie, refresh once and retry before giving up.
-export async function refreshSession() {
-    const response = await fetch(`${apiUrl}/api/user/refresh`, {
-        method: 'POST',
-        credentials: 'include'
-    });
-    return response.ok;
+export function refreshSession() {
+    if (!refreshInFlight) {
+        refreshInFlight = fetch(`${apiUrl}/api/user/refresh`, {
+            method: 'POST',
+            credentials: 'include'
+        })
+            .then(response => response.ok)
+            .catch(() => false)
+            .finally(() => { refreshInFlight = null; });
+    }
+    return refreshInFlight;
 }
 
-async function request(path, options = {}) {
+// `refreshOnNotFound` is for /api/user/profile, which the gateway answers with 404 when the
+// access cookie is already gone (an expired cookie is dropped by the browser). Public resources
+// legitimately return 404, so they must not trigger a session refresh.
+async function request(path, options = {}, refreshOnNotFound = false) {
     let response = await fetch(`${apiUrl}${path}`, {...options, credentials: 'include'});
-    if (response.status === 401 && await refreshSession()) {
+    if ((response.status === 401 || (refreshOnNotFound && response.status === 404))
+        && await refreshSession()) {
         response = await fetch(`${apiUrl}${path}`, {...options, credentials: 'include'});
     }
     return response;
@@ -24,7 +38,7 @@ export async function getProfile() {
     const response = await request('/api/user/profile', {
         method: 'GET',
         headers: {'Content-Type': 'application/json'}
-    });
+    }, true);
 
     switch (response.status) {
         case 500:
