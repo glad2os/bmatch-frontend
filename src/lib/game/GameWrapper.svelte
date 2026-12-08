@@ -4,7 +4,7 @@
     import Toolbox from "./Toolbox.svelte";
     import GameField from "./GameField.svelte";
     import {onMount} from "svelte";
-    import {getCookie} from "../utils/cookies.js";
+    import {hasSession} from "../utils/cookies.js";
     import {getProfile} from "../utils/getProfile.js";
     import {initializeGameSocket, requestGameState} from "./../webSocket/gameSocket.js";
     import {applyGameAction, emptyBoard} from "./board.js";
@@ -13,6 +13,8 @@
     import {playerColor, playerKey} from "./playerColors.js";
     import ConfirmDialog from "./ConfirmDialog.svelte";
     import GameOverDialog from "./GameOverDialog.svelte";
+    import {locale, translate} from "../i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     let socket;
     let players = [];
@@ -26,6 +28,7 @@
     // Who opened each bubble (bubbleId -> player key), learned from openBubble events.
     const owners = new Map();
     // Pairs already matched, as sent by the server.
+    /** @type {any[]} */
     let matchedBubbles = [];
     // Bubbles opened in the current turn that are neither matched nor closed yet (bubbleId -> bubble).
     const pendingBubbles = new Map();
@@ -62,6 +65,7 @@
 
     // Found pairs come as changes; a change that does not fit the board means one was missed, and the
     // whole board is asked for again. Changes are ignored until it arrives (also after a reconnect).
+    /** @type {any} */
     let board = emptyBoard;
     let awaitingBoard = true;
 
@@ -138,8 +142,8 @@
 
     onMount(async () => {
 
-        if (getCookie('token')) {
-            let profile = await getProfile(getCookie('token'));
+        if (hasSession()) {
+            let profile = await getProfile();
             profileId = profile?.id ?? null;
         }
 
@@ -169,7 +173,7 @@
             },
             onUserExist: () => {
                 socket.disconnect();
-                alert("Disconnected")
+                alert(t('disconnected'))
             },
             onPing: (latency) => {
                 let currentIndex = players.findIndex(u => u.userId === profileId);
@@ -203,7 +207,7 @@
                 renderBubbles();
             },
             userAlreadyInGame: (data) => {
-                alert(`You are signed in game ${data}`)
+                alert(t('alreadyInGame', {game: data}))
             },
             timeRequested: (data) => {
                 console.log(data);
@@ -263,7 +267,7 @@
                 if (answer?.ok) knowVersion(answer.actionId);
             },
             onAuthError: () => {
-                alert('Your session has expired, please sign in again');
+                alert(t('sessionExpired'));
                 window.location.href = '/login';
             }
         });
@@ -283,6 +287,7 @@
 
     $: isSeatedPlayer = players.some(player => player.type !== 'Bot' && player.userId === profileId && !player.left);
 
+    /** @param {string | null} [chatMessage] */
     function requestExit(chatMessage = null) {
         if (leaving) return;
         exitChatMessage = chatMessage;
@@ -346,7 +351,7 @@
 <div class="wrapper game" style={gameStyle}>
     <div class="bg">
         {#if debugMode}
-            <div class="debug-badge" role="status">Debug · every turn is played automatically</div>
+            <div class="debug-badge" role="status">{t('debugBadge')}</div>
         {/if}
         <GameField {openBubbles} {playerColors} {hoverColor} on:bubbleClicked={e => sendOpenedBubble(e.detail)}
                    isYourTurn={isYourTurn && !debugMode}/>
@@ -366,11 +371,11 @@
                     on:close={() => resultsVisible = false}
                     on:home={goHome}/>
 {:else if gameResult}
-    <button type="button" class="results-reopen" on:click={() => resultsVisible = true}>Results</button>
+    <button type="button" class="results-reopen" on:click={() => resultsVisible = true}>{t('results')}</button>
 {/if}
 
 {#if exitConfirmVisible}
-    <ConfirmDialog message="Are you sure you want to exit the game?"
+    <ConfirmDialog message={t('exitQuestion')} confirmLabel={t('exit')} cancelLabel={t('stay')}
                    on:confirm={confirmExit}
                    on:cancel={() => exitConfirmVisible = false}/>
 {/if}

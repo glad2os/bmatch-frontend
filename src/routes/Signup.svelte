@@ -1,8 +1,9 @@
 <script>
     import "../styles/auth.scss";
-    import {apiSignUp, getProfile} from "../lib/utils/getProfile.js";
-    import {setCookie} from "../lib/utils/cookies.js";
+    import {apiSignUp} from "../lib/utils/getProfile.js";
     import {navigate} from "svelte-routing";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = key => translate($locale, key);
 
     function navigateToLogin() {
         window.location.href = '/login';
@@ -19,6 +20,7 @@
         let data = await apiSignUp(email, password, username);
 
         if (data?.statusCode === 200) {
+               alert(t('confirmNotice'));
                navigate(`/login`);
         }
     }
@@ -30,12 +32,12 @@
     </div>
     <div class="edits-wrapper">
         <form class="nav" on:submit|preventDefault={signup}>
-            <input name="email" bind:value={email} placeholder="Gmail" type="email">
+            <input name="email" bind:value={email} placeholder={t('email')} type="email">
             <input name="username" bind:value={username} placeholder="Username" type="text">
-            <input name="password" bind:value={password} placeholder="Password" type="password">
-            <button type="submit" class="button">Create account</button>
+            <input name="password" bind:value={password} placeholder={t('password')} type="password">
+            <button type="submit" class="button">{t('createAccount')}</button>
             <div class="info">
-                <div class="grey">Already have an account?</div>
+                <div class="grey">{t('alreadyHaveAccount')}</div>
                 <div
                         class="red"
                         role="button"
@@ -44,7 +46,7 @@
                         on:keydown={(event) => {
                             if (event.key === 'Enter' || event.key === ' ') navigateToLogin();
                         }}>
-                    Log in
+                    {t('logIn')}
                 </div>
             </div>
             <div class="privacy">

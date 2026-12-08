@@ -11,20 +11,32 @@
     import Profile from "./routes/Profile.svelte";
     import Me from "./routes/Me.svelte";
     import NotFound from "./routes/NotFound.svelte";
+    import Leaderboard from "./routes/Leaderboard.svelte";
+    import Replay from "./routes/Replay.svelte";
+    import Forgot from "./routes/Forgot.svelte";
+    import ResetPassword from "./routes/ResetPassword.svelte";
+    import ConfirmEmail from "./routes/ConfirmEmail.svelte";
 </script>
 
+<!-- Render pages through the default slot: svelte-routing's component={...} path calls every
+     non-class component as a lazy-loader, which breaks Svelte 5 function components. -->
 <Router>
-    <Route path="/" component={Home}/>
-    <Route path="/game/:room" component={Game}/>
-    <Route path="/faq" component={FAQ}/>
-    <Route path="/rules" component={Rules}/>
-    <Route path="/login" component={Login}/>
-    <Route path="/signup" component={Signup}/>
-    <Route path="/health" component={Health}/>
-    <Route path="/create-lobby/:room" component={NewLobby}/>
-    <Route path="/me" component={Me}/>
-    <Route path="/profile/:user_id" component={Profile}/>
-    <Route path="/*" let:params>
+    <Route path="/"><Home/></Route>
+    <Route path="/game/:room" let:params><Game room={params.room}/></Route>
+    <Route path="/faq"><FAQ/></Route>
+    <Route path="/rules"><Rules/></Route>
+    <Route path="/login"><Login/></Route>
+    <Route path="/signup"><Signup/></Route>
+    <Route path="/forgot-password"><Forgot/></Route>
+    <Route path="/reset-password"><ResetPassword/></Route>
+    <Route path="/confirm-email"><ConfirmEmail/></Route>
+    <Route path="/health"><Health/></Route>
+    <Route path="/create-lobby/:room"><NewLobby/></Route>
+    <Route path="/me"><Me/></Route>
+    <Route path="/profile/:user_id" let:params><Profile user_id={params.user_id}/></Route>
+    <Route path="/leaderboard"><Leaderboard/></Route>
+    <Route path="/replay/:uuid" let:params><Replay uuid={params.uuid}/></Route>
+    <Route path="/*">
         <NotFound />
     </Route>
 </Router>

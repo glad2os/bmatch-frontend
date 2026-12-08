@@ -1,13 +1,16 @@
 <script>
     import { onMount, onDestroy } from 'svelte';
     import { getProfile } from "../utils/getProfile.js";
-    import { getCookie } from "../utils/cookies.js";
+    import { hasSession } from "../utils/cookies.js";
     import { isExitPhrase } from "./exitGame.js";
+    import {locale, translate} from "../i18n.js";
+    $: t = (key, params) => translate($locale, key, params);
 
     export let chatVisible;
     export let toggleChat;
     export let socket;
     // Called instead of sending when the message is "GG, WP": the game asks whether to leave.
+    /** @type {null | ((message?: string) => void)} */
     export let requestExit = null;
 
     let minutes = 0;
@@ -32,8 +35,7 @@
     }
 
     onMount(async () => {
-        const token = getCookie('token');
-        const profile = token ? await getProfile(token) : null;
+        const profile = hasSession() ? await getProfile() : null;
         if (destroyed) return;
         currentUser = profile?.username || 'GUEST';
 
@@ -106,12 +108,12 @@
          on:click={toggleChat}
          role="button"
          tabindex="0"
-         aria-label="Toggle chat"
+         aria-label={t('toggleChat')}
          on:keydown={() => {}}>
         <div class={chatVisible ? 'game-icon' : 'chat-icon'}></div>
     </div>
     <div class="timer">
-        Time left: {(minutes || 0).toString().padStart(2, '0')}:{(seconds || 0).toString().padStart(2, '0')}
+        {t('timeLeft')}: {(minutes || 0).toString().padStart(2, '0')}:{(seconds || 0).toString().padStart(2, '0')}
     </div>
 </div>
 <div class="chat" style="display: {chatVisible ? 'flex' : 'none'};">
@@ -126,7 +128,7 @@
         <input
                 type="text"
                 maxlength="64"
-                placeholder="GG, WP"
+                placeholder={t('chatPlaceholder')}
                 bind:value={messageContent}
                 on:keydown={handleKeyDown}
         />

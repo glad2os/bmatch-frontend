@@ -1,6 +1,8 @@
 <script>
     import {createEventDispatcher, onMount} from 'svelte';
     import {playerKey} from './playerColors.js';
+    import {locale, translate} from '../i18n.js';
+    $: t = (key, params) => translate($locale, key, params);
 
     // Seats as shown in the player list ({type, userId, username, color, left}).
     export let players = [];
@@ -25,23 +27,23 @@
     })));
     $: me = rows.find(row => row.you);
     $: abandoned = result.reason === 'abandoned';
-    $: title = abandoned ? 'Game over'
-        : !me ? 'Game over'
-            : winnerKeys.has(me.key) ? (winnerKeys.size > 1 ? 'Shared victory!' : 'Victory!')
-                : `${ordinal(me.place)} place`;
-    $: subtitle = abandoned ? 'Everyone left the game'
-        : `All ${TOTAL_PAIRS} pairs found${me ? ` · you found ${me.pairs}` : ''}`;
+    $: title = abandoned || !me ? t('gameOver')
+        : winnerKeys.has(me.key) ? (winnerKeys.size > 1 ? t('sharedVictory') : t('victory'))
+            : t('place', {place: ordinal(me.place)});
+    $: subtitle = abandoned ? t('everyoneLeft')
+        : `${t('allPairs')}${me ? ` · ${t('youFound', {pairs: me.pairs})}` : ''}`;
 
     // Equal pair counts share a place: 1, 2, 2, 4.
     function rank(list) {
         const sorted = [...list].sort((a, b) => b.pairs - a.pairs);
-        return sorted.map((row, index) => ({
+        return sorted.map(row => ({
             ...row,
             place: sorted.findIndex(other => other.pairs === row.pairs) + 1
         }));
     }
 
     function ordinal(place) {
+        if ($locale === 'ru') return String(place);
         return {1: '1st', 2: '2nd', 3: '3rd'}[place] ?? `${place}th`;
     }
 
@@ -64,7 +66,7 @@
             <h2 id="results-title">{title}</h2>
             <p>{subtitle}</p>
             {#if result.debug}
-                <span class="results-tag">Debug game · not rated</span>
+                <span class="results-tag">{t('debugNotRated')}</span>
             {/if}
         </header>
 
@@ -75,21 +77,21 @@
                     <span class="results-swatch" aria-hidden="true"></span>
                     <span class="results-name">
                         {row.username}
-                        {#if row.you}<em>you</em>{/if}
-                        {#if row.left}<em class="muted">left</em>{/if}
+                        {#if row.you}<em>{t('you')}</em>{/if}
+                        {#if row.left}<em class="muted">{t('left')}</em>{/if}
                     </span>
                     <span class="results-bar" aria-hidden="true">
                         <span style="width: {Math.round(row.pairs / TOTAL_PAIRS * 100)}%;"></span>
                     </span>
-                    <span class="results-pairs">{row.pairs} <small>{row.pairs === 1 ? 'pair' : 'pairs'}</small></span>
+                    <span class="results-pairs">{row.pairs} <small>{row.pairs === 1 ? t('pair') : t('pairs')}</small></span>
                 </li>
             {/each}
         </ol>
 
         <footer class="results-actions">
-            <button type="button" class="results-secondary" on:click={() => dispatch('close')}>View board</button>
+            <button type="button" class="results-secondary" on:click={() => dispatch('close')}>{t('viewBoard')}</button>
             {#if profileId !== null}
-                <a class="results-secondary" href="/me">My profile</a>
+                <a class="results-secondary" href="/me">{t('myProfile')}</a>
             {/if}
             <button type="button" class="results-primary" bind:this={primaryButton} on:click={() => dispatch('home')}>
                 Back to lobby
