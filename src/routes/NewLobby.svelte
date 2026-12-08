@@ -20,7 +20,6 @@
 
     let readyVisible = false;
 
-    let mmr = 2000;
     let username = "Guest";
     let uuid = '';
     // Set when the server reports that this user is still in a running game.
@@ -31,7 +30,6 @@
             let profile = await getProfile();
             if (destroyed) return;
             if (!profile) { window.location.href = '/login'; return; }
-            mmr = profile.mmr;
             username = profile.username;
 
             const path = window.location.pathname;

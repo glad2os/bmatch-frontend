@@ -96,7 +96,7 @@
             <p>{replay.players && JSON.parse(replay.players).length} players · step {step} / {maxStep}
                 {#if replay.debug}<em>(debug game)</em>{/if}</p>
             <div class="replay-board">
-                {#each cells as cell, id}
+                {#each cells as cell}
                     <div class="replay-cell" class:matched={cell.matched}>
                         {#if cell.img}<img src={`/bubbles/50shashek_${cell.img}.png`} alt="bubble" />{/if}
                     </div>

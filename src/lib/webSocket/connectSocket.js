@@ -6,7 +6,9 @@ import { refreshSession } from '../utils/getProfile.js';
 //
 // The access cookie lives 15 minutes and the server verifies it only during the handshake. When a
 // (re)connect is refused as unauthorized, refresh once and connect again; a second failure gives up.
-export function connectSocket(url, { onAuthError } = {}) {
+/** @param {{onAuthError?: (message: string) => void}} [options] */
+export function connectSocket(url, options = {}) {
+    const {onAuthError} = options;
     const socket = io(`${url}/`, {
         withCredentials: true,
         transports: ['websocket']

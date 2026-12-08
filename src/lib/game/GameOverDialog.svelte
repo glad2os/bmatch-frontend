@@ -35,7 +35,7 @@
     // Equal pair counts share a place: 1, 2, 2, 4.
     function rank(list) {
         const sorted = [...list].sort((a, b) => b.pairs - a.pairs);
-        return sorted.map((row, index) => ({
+        return sorted.map(row => ({
             ...row,
             place: sorted.findIndex(other => other.pairs === row.pairs) + 1
         }));

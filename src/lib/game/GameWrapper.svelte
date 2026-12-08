@@ -26,6 +26,7 @@
     // Who opened each bubble (bubbleId -> player key), learned from openBubble events.
     const owners = new Map();
     // Pairs already matched, as sent by the server.
+    /** @type {any[]} */
     let matchedBubbles = [];
     // Bubbles opened in the current turn that are neither matched nor closed yet (bubbleId -> bubble).
     const pendingBubbles = new Map();
@@ -62,6 +63,7 @@
 
     // Found pairs come as changes; a change that does not fit the board means one was missed, and the
     // whole board is asked for again. Changes are ignored until it arrives (also after a reconnect).
+    /** @type {any} */
     let board = emptyBoard;
     let awaitingBoard = true;
 
@@ -283,6 +285,7 @@
 
     $: isSeatedPlayer = players.some(player => player.type !== 'Bot' && player.userId === profileId && !player.left);
 
+    /** @param {string | null} [chatMessage] */
     function requestExit(chatMessage = null) {
         if (leaving) return;
         exitChatMessage = chatMessage;

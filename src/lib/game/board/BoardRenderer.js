@@ -28,6 +28,10 @@ const MATCHED_ALPHA = 0.35;
 // Bubble pixels with at least this alpha count as the bubble when hit-testing.
 const HIT_ALPHA = 128;
 
+/** @typedef {{target: any, shownSrc: string, flip: any, bounce: any, offset: number,
+ *   halo?: any, wide?: any, tight?: any, bubble?: any, root?: any}} BoardCell */
+/** @typedef {{mode: string, start: number, from?: number}} Bounce */
+
 const easeInOut = t => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)));
 
 export class BoardRenderer {
@@ -44,12 +48,19 @@ export class BoardRenderer {
         this.outlined = new Set();
         this.colors = new Map();
         this.hoverColor = this.parseColor('#FFFFFF');
-        this.frame = null;
+        /** @type {any} */ this.frame = null;
+        /** @type {any} */ this.renderer = null;
+        /** @type {any} */ this.stage = null;
+        /** @type {any} */ this.pixelRatioQuery = null;
+        /** @type {any} */ this.onPixelRatioChange = null;
         this.destroyed = false;
+        /** @type {BoardCell[]} */
         this.cells = Array.from({length: CELL_COUNT}, () => ({
             target: {src: closedSrc, state: null, ownerColor: null},
             shownSrc: closedSrc,
+            /** @type {any} */
             flip: null,
+            /** @type {Bounce | null} */
             bounce: null,
             offset: 0
         }));

@@ -34,7 +34,7 @@
     <Route path="/profile/:user_id" component={Profile}/>
     <Route path="/leaderboard" component={Leaderboard}/>
     <Route path="/replay/:uuid" component={Replay}/>
-    <Route path="/*" let:params>
+    <Route path="/*">
         <NotFound />
     </Route>
 </Router>

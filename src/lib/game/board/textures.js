@@ -34,6 +34,7 @@ function scaledCanvas(image) {
     canvas.width = TEXTURE_WIDTH;
     canvas.height = TEXTURE_HEIGHT;
     const context = canvas.getContext('2d', {willReadFrequently: true});
+    if (!context) throw new Error('2D canvas is not supported');
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, 0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     return canvas;
@@ -48,7 +49,9 @@ function mutedCanvas(source) {
     canvas.width = source.width;
     canvas.height = source.height;
     const context = canvas.getContext('2d');
-    const pixels = source.getContext('2d').getImageData(0, 0, source.width, source.height);
+    const sourceContext = source.getContext('2d');
+    if (!context || !sourceContext) throw new Error('2D canvas is not supported');
+    const pixels = sourceContext.getImageData(0, 0, source.width, source.height);
     const data = pixels.data;
     const keep = 1 - MUTED_GRAYSCALE;
     for (let i = 0; i < data.length; i += 4) {
@@ -103,7 +106,9 @@ function glowCanvas(source, {radiusPx, boost}) {
     const width = source.width + 2 * pad;
     const height = source.height + 2 * pad;
 
-    const sourceData = source.getContext('2d').getImageData(0, 0, source.width, source.height).data;
+    const sourceContext = source.getContext('2d');
+    if (!sourceContext) throw new Error('2D canvas is not supported');
+    const sourceData = sourceContext.getImageData(0, 0, source.width, source.height).data;
     let alpha = new Float32Array(width * height);
     for (let y = 0; y < source.height; y++) {
         for (let x = 0; x < source.width; x++) {
@@ -121,6 +126,7 @@ function glowCanvas(source, {radiusPx, boost}) {
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext('2d');
+    if (!context) throw new Error('2D canvas is not supported');
     const pixels = context.createImageData(width, height);
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
@@ -146,6 +152,7 @@ export class BubbleTextures {
         this.entries = new Map();
         this.glows = {};
         // Alpha of the closed bubble, used to hit-test the visible shape instead of its rectangle.
+        /** @type {Uint8Array | null} */
         this.mask = null;
     }
 
@@ -155,7 +162,9 @@ export class BubbleTextures {
         for (const [name, glow] of Object.entries(GLOWS)) {
             this.glows[name] = toTexture(glowCanvas(closedCanvas, glow));
         }
-        const data = closedCanvas.getContext('2d').getImageData(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT).data;
+        const context = closedCanvas.getContext('2d');
+        if (!context) throw new Error('2D canvas is not supported');
+        const data = context.getImageData(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT).data;
         this.mask = new Uint8Array(TEXTURE_WIDTH * TEXTURE_HEIGHT);
         for (let i = 0; i < this.mask.length; i++) this.mask[i] = data[i * 4 + 3];
     }
@@ -192,7 +201,7 @@ export class BubbleTextures {
     alphaAt(u, v) {
         const x = Math.floor(u * TEXTURE_WIDTH);
         const y = Math.floor(v * TEXTURE_HEIGHT);
-        if (x < 0 || y < 0 || x >= TEXTURE_WIDTH || y >= TEXTURE_HEIGHT) return 0;
+        if (!this.mask || x < 0 || y < 0 || x >= TEXTURE_WIDTH || y >= TEXTURE_HEIGHT) return 0;
         return this.mask[y * TEXTURE_WIDTH + x];
     }
 

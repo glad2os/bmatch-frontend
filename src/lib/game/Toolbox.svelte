@@ -8,6 +8,7 @@
     export let toggleChat;
     export let socket;
     // Called instead of sending when the message is "GG, WP": the game asks whether to leave.
+    /** @type {null | ((message?: string) => void)} */
     export let requestExit = null;
 
     let minutes = 0;
