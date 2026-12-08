@@ -6,6 +6,8 @@
     import {apiChangePassword, apiPlayerStats, apiPublicReplays, apiUpdateProfile} from "../utils/getProfile.js";
     import {Link} from "svelte-routing";
     import {onMount} from "svelte";
+    import {locale, translate} from "../i18n.js";
+    $: t = key => translate($locale, key);
 
     // Own profile (editable, from /api/user/profile) or a public one (/api/user/public/:id).
     export let profile;
@@ -276,7 +278,7 @@
             </div>
         {/if}
 
-        <h2>Matches</h2>
+        <h2>{t('matches')}</h2>
         {#if matches.length}
             <ul class="profile-links">
                 {#each matches as match}
@@ -287,7 +289,7 @@
                 {/each}
             </ul>
         {:else}
-            <p class="profile-empty">No saved games yet</p>
+            <p class="profile-empty">{t('noGames')}</p>
         {/if}
 
         {#if editable}

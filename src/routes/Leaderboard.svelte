@@ -4,6 +4,8 @@
     import {Link} from "svelte-routing";
     import {apiLeaderboard} from "../lib/utils/getProfile.js";
     import {onMount} from "svelte";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = key => translate($locale, key);
 
     let players = [];
     let loading = true;
@@ -22,11 +24,11 @@
 <NavigationMenu/>
 <div class="wrapper profile-page">
     <section class="profile-card">
-        <header class="profile-main-header"><h1>Leaderboard</h1></header>
+        <header class="profile-main-header"><h1>{t('leaderboard')}</h1></header>
         {#if loading}
-            <p class="profile-loading">Loading…</p>
+            <p class="profile-loading">{t('loading')}</p>
         {:else if !players.length}
-            <p class="profile-loading">No ranked players yet.</p>
+            <p class="profile-loading">{t('noPlayers')}</p>
         {:else}
             <ol class="leaderboard">
                 {#each players as player, index}

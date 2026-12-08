@@ -8,6 +8,8 @@
     import {connectSocket} from "../lib/webSocket/connectSocket.js";
     import config from "../lib/utils/config.js";
     import {onDestroy} from "svelte";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = key => translate($locale, key);
 
     let queueSocket = null;
     let searching = false;
@@ -54,13 +56,13 @@
 </svelte:head>
 
 <main style="background-image: url({bg});">
-    <div class="start-game" on:click={checkCookieAndRedirect}>start game
+    <div class="start-game" on:click={checkCookieAndRedirect}>{t('startGame')}
     </div>
-    <div class="start-game" on:click={quickPlay}>quick play</div>
+    <div class="start-game" on:click={quickPlay}>{t('quickPlay')}</div>
     {#if searching}
         <div class="matchmaking-overlay" role="status">
-            <p>Looking for players with a similar MMR…</p>
-            <button type="button" class="button" on:click={cancelSearch}>Cancel</button>
+            <p>{t('lookingForPlayers')}</p>
+            <button type="button" class="button" on:click={cancelSearch}>{t('cancel')}</button>
         </div>
     {/if}
 </main>

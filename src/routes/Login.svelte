@@ -5,6 +5,8 @@
     import {apiLogin, getProfile} from "../lib/utils/getProfile.js";
     import {generateRange} from "../lib/utils/mmr.js";
     import {navigate} from "svelte-routing";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = key => translate($locale, key);
 
     let email = "";
     let password = "";
@@ -42,19 +44,19 @@
     </div>
     <div class="edits-wrapper">
         <form class="nav" on:submit|preventDefault={login}>
-            <input name="email" bind:value={email} placeholder="Gmail" type="email">
-            <input name="password" bind:value={password} placeholder="Password" type="password">
-            <button type="submit" class="button">Sign in</button>
-            <div class="grey"><a href="/forgot-password">Forgot password?</a></div>
+            <input name="email" bind:value={email} placeholder={t('email')} type="email">
+            <input name="password" bind:value={password} placeholder={t('password')} type="password">
+            <button type="submit" class="button">{t('signIn')}</button>
+            <div class="grey"><a href="/forgot-password">{t('forgotPassword')}</a></div>
             <div class="info">
-                <div class="grey">Still not have an account?</div>
+                <div class="grey">{t('stillNoAccount')}</div>
                 <div
                         class="red"
                         role="button"
                         tabindex="0"
                         on:click={navigateToSignup}
                         on:keydown={handleKeydown}>
-                    Sign up
+                    {t('signUp')}
                 </div>
             </div>
             <div class="privacy">

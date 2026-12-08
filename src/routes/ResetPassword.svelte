@@ -2,6 +2,8 @@
     import "../styles/auth.scss";
     import {apiResetPassword} from "../lib/utils/getProfile.js";
     import {navigate} from "svelte-routing";
+    import {locale, translate} from "../lib/i18n.js";
+    $: t = key => translate($locale, key);
 
     let password = '';
     let confirm = '';
@@ -13,8 +15,8 @@
     }
 
     async function submit() {
-        if (password.length < 6) return (error = 'At least 6 characters');
-        if (password !== confirm) return (error = 'Passwords do not match');
+        if (password.length < 6) return (error = t('minPassword'));
+        if (password !== confirm) return (error = t('passwordsMismatch'));
         busy = true;
         const {ok, data} = await apiResetPassword(token(), password);
         busy = false;
@@ -27,10 +29,10 @@
     <div class="signin-wrapper">BUBBLE MATCH</div>
     <div class="edits-wrapper">
         <form class="nav" on:submit|preventDefault={submit}>
-            <input bind:value={password} placeholder="New password" type="password">
-            <input bind:value={confirm} placeholder="Repeat password" type="password">
+            <input bind:value={password} placeholder={t('newPassword')} type="password">
+            <input bind:value={confirm} placeholder={t('repeatPassword')} type="password">
             {#if error}<p class="red">{error}</p>{/if}
-            <button type="submit" class="button" disabled={busy}>{busy ? 'Saving…' : 'Set password'}</button>
+            <button type="submit" class="button" disabled={busy}>{busy ? t('saving') : t('setPassword')}</button>
         </form>
     </div>
 </div>
