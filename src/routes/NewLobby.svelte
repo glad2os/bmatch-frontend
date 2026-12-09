@@ -7,6 +7,7 @@
     import {onMount, onDestroy} from "svelte";
     import {initializeLobbySocket, joinLobby, generateGame} from '../lib/webSocket/lobbySocket.js';
     import {copyToClipboard} from "./../lib/utils/uiHelpers.js";
+    import {notify} from "../lib/utils/notices.js";
     import {locale, translate} from "../lib/i18n.js";
     $: t = (key, params) => translate($locale, key, params);
 
@@ -19,6 +20,9 @@
     let isLobbyRemoved = false;
     let addBotVisible = true;
     let startGameVisible = false;
+    // Buttons follow the current seat list instead of being toggled inside the player-list loop.
+    $: addBotVisible = !isLobbyRemoved && players.length < 4;
+    $: startGameVisible = !isLobbyRemoved && players.length === 4;
 
     let readyVisible = false;
 
@@ -36,9 +40,16 @@
 
             const path = window.location.pathname;
             const segments = path.split('/');
-            lobbyID = decodeURIComponent(segments[segments.length - 1]);
+            const isCreating = !path.includes('/create-lobby/');
+            if (!isCreating) lobbyID = decodeURIComponent(segments[segments.length - 1]);
 
             socket = initializeLobbySocket({
+                createLobbyMode: isCreating,
+                onLobbyCreated: ({lobbyID: createdId}) => {
+                    lobbyID = createdId;
+                    // Keep the shareable URL without remounting the page.
+                    window.history.replaceState({}, '', `/create-lobby/${encodeURIComponent(createdId)}`);
+                },
                 onPlayerListUpdated: ({currentLobbyPlayers}) => {
 
                     players = [];
@@ -51,19 +62,10 @@
                             type: currentLobbyPlayers[i].type,
                             ready: currentLobbyPlayers[i].ready
                         }];
-                        if (players.length === 4) {
-                            addBotVisible = false;
-                            startGameVisible = true;
-                            readyVisible = false;
-                        } else {
-                            addBotVisible = true;
-                            startGameVisible = false;
-                            readyVisible = false;
-                        }
                     }
                 },
                 systemMessage: (data) => {
-                    alert(data.message)
+                    notify(data.message)
                 },
                 onLobbyRemoved: () => {
                     socket.disconnect();
@@ -166,20 +168,20 @@
             </a>
         {/if}
 
-        <div class="button" on:click={copyToClipboard}>
+        <button type="button" class="button" on:click={copyToClipboard}>
             <p>{t('copyLink')}</p>
-        </div>
+        </button>
 
-        <div class="button" on:click={addBot} style="display: {addBotVisible ? 'flex' : 'none'};">
+        <button type="button" class="button" on:click={addBot} style="display: {addBotVisible ? 'flex' : 'none'};">
             <p>{t('addBot')}</p>
-        </div>
+        </button>
 
-        <div class="button" on:click={requestGame} style="display: {startGameVisible ? 'flex' : 'none'};">
+        <button type="button" class="button" on:click={requestGame} style="display: {startGameVisible ? 'flex' : 'none'};">
             <p>{t('startGame')}</p>
-        </div>
+        </button>
 
     </div>
 </div>
-<div class="ready" on:click={redirectGame} style="display: {readyVisible ? 'flex' : 'none'};">
+<button type="button" class="ready" on:click={redirectGame} style="display: {readyVisible ? 'flex' : 'none'};">
     {t('ready')}
-</div>
+</button>

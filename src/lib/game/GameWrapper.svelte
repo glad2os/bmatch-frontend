@@ -6,6 +6,7 @@
     import {onMount} from "svelte";
     import {hasSession} from "../utils/cookies.js";
     import {getProfile} from "../utils/getProfile.js";
+    import {notify} from "../utils/notices.js";
     import {initializeGameSocket, requestGameState} from "./../webSocket/gameSocket.js";
     import {applyGameAction, emptyBoard} from "./board.js";
     import {emitWithAnswer} from "./../webSocket/connectSocket.js";
@@ -173,7 +174,7 @@
             },
             onUserExist: () => {
                 socket.disconnect();
-                alert(t('disconnected'))
+                notify(t('disconnected'))
             },
             onPing: (latency) => {
                 let currentIndex = players.findIndex(u => u.userId === profileId);
@@ -207,7 +208,7 @@
                 renderBubbles();
             },
             userAlreadyInGame: (data) => {
-                alert(t('alreadyInGame', {game: data}))
+                notify(t('alreadyInGame', {game: data}))
             },
             timeRequested: (data) => {
                 console.log(data);
@@ -267,7 +268,7 @@
                 if (answer?.ok) knowVersion(answer.actionId);
             },
             onAuthError: () => {
-                alert(t('sessionExpired'));
+                notify(t('sessionExpired'));
                 window.location.href = '/login';
             }
         });

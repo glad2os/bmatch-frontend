@@ -49,6 +49,17 @@ export const translations = {
         consistency: 'Consistency', performance: 'Performance', debugOnly: 'Debug games only · not rated',
         soon: 'soon', friendList: 'Friend List', debug: 'debug', currentPasswordShort: 'Current password',
         invalidBirthday: 'Birthday must be in the past',
+        accountData: 'Account and data', downloadData: 'Download my data', privacyPolicy: 'Privacy policy',
+        deleteAccount: 'Delete account', deleteAccountWarning: 'This anonymises your profile and saved games. This cannot be undone.',
+        enterPasswordToDelete: 'Enter your password to confirm', confirmDelete: 'Delete permanently',
+        dataDownloaded: 'Your data has been downloaded', accountDeleted: 'Account deleted',
+        accountDeleteError: 'Could not delete the account',
+        privacyTitle: 'Privacy policy',
+        admin: 'Administration', activeGames: 'Active games', noActiveGames: 'No active games',
+        refresh: 'Refresh', managePlayer: 'Manage a player', userId: 'Player id', mmr: 'MMR',
+        saveMmr: 'Save MMR', banUser: 'Ban', unbanUser: 'Unban',
+        mmrUpdated: 'MMR updated', userBanned: 'Player banned', userUnbanned: 'Player unbanned',
+        adminError: 'The request failed',
 
     },
     ru: {
@@ -98,6 +109,17 @@ export const translations = {
         consistency: 'Стабильность', performance: 'Результат', debugOnly: 'Только отладочные игры · без рейтинга',
         soon: 'скоро', friendList: 'Друзья', debug: 'отладка', currentPasswordShort: 'Текущий пароль',
         invalidBirthday: 'Дата рождения должна быть в прошлом',
+        accountData: 'Аккаунт и данные', downloadData: 'Скачать мои данные', privacyPolicy: 'Политика конфиденциальности',
+        deleteAccount: 'Удалить аккаунт', deleteAccountWarning: 'Профиль и сохранённые партии будут анонимизированы. Это действие необратимо.',
+        enterPasswordToDelete: 'Введите пароль для подтверждения', confirmDelete: 'Удалить навсегда',
+        dataDownloaded: 'Данные скачаны', accountDeleted: 'Аккаунт удалён',
+        accountDeleteError: 'Не удалось удалить аккаунт',
+        privacyTitle: 'Политика конфиденциальности',
+        admin: 'Администрирование', activeGames: 'Активные партии', noActiveGames: 'Активных партий нет',
+        refresh: 'Обновить', managePlayer: 'Управление игроком', userId: 'Id игрока', mmr: 'MMR',
+        saveMmr: 'Сохранить MMR', banUser: 'Забанить', unbanUser: 'Разбанить',
+        mmrUpdated: 'MMR обновлён', userBanned: 'Игрок забанен', userUnbanned: 'Игрок разбанен',
+        adminError: 'Запрос не выполнен',
 
     }
 };
