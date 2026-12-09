@@ -1,6 +1,7 @@
 <script>
     import "../styles/auth.scss";
     import {apiSignUp} from "../lib/utils/getProfile.js";
+    import {notify} from "../lib/utils/notices.js";
     import {navigate} from "svelte-routing";
     import {locale, translate} from "../lib/i18n.js";
     $: t = key => translate($locale, key);
@@ -20,7 +21,7 @@
         let data = await apiSignUp(email, password, username);
 
         if (data?.statusCode === 200) {
-               alert(t('confirmNotice'));
+               notify(t('confirmNotice'), 'info');
                navigate(`/login`);
         }
     }

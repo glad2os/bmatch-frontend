@@ -11,7 +11,7 @@
     <div class="left">
         <div class="label">{t('notFoundLabel')}</div>
         <p>{t('notFoundText')}</p>
-        <div class="button" on:click={goHome}>{t('goHomepage')}</div>
+        <button type="button" class="button" on:click={goHome}>{t('goHomepage')}</button>
     </div>
     <div class="right">
         <div class="not-found"></div>

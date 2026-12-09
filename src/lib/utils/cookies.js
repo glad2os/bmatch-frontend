@@ -1,4 +1,5 @@
 export function getCookie(name) {
+    if (typeof document === 'undefined') return null;
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
     if (parts.length === 2) {
@@ -14,10 +15,11 @@ export function setCookie(name, value, days = 7, path = '/') {
     document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=${path}`;
 }
 
-// The JWT itself is an HttpOnly cookie written by the gateway. This readable
-// marker only drives the UI guards; it carries no secret.
+// The JWT itself is an HttpOnly cookie written by the gateway. This readable marker only drives
+// UI guards; it carries no secret. The gateway writes has_session on login/refresh; the older
+// client-written `session` cookie is still accepted so a session survives the frontend update.
 export function hasSession() {
-    return getCookie('session') !== null;
+    return getCookie('has_session') !== null || getCookie('session') !== null;
 }
 
 export function setSession() {
@@ -25,5 +27,7 @@ export function setSession() {
 }
 
 export function clearSession() {
+    if (typeof document === 'undefined') return;
     document.cookie = 'session=; Max-Age=0; path=/';
+    document.cookie = 'has_session=; Max-Age=0; path=/';
 }

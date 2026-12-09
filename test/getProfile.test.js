@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {refreshSession} from '../src/lib/utils/getProfile.js';
+import {getProfile, refreshSession} from '../src/lib/utils/getProfile.js';
 
 describe('refreshSession', () => {
     afterEach(() => {
@@ -32,5 +32,16 @@ describe('refreshSession', () => {
         expect(await refreshSession()).toBe(false);
         expect(await refreshSession()).toBe(false);
         expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not refresh when a guest opens a page without a session marker', async () => {
+        vi.stubGlobal('document', {cookie: ''});
+        const fetchMock = vi.fn(() => Promise.resolve({status: 404}));
+        vi.stubGlobal('fetch', fetchMock);
+
+        expect(await getProfile()).toBeNull();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/api/user/profile'),
+            expect.objectContaining({credentials: 'include'}));
     });
 });

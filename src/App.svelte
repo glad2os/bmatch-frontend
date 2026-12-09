@@ -16,6 +16,9 @@
     import Forgot from "./routes/Forgot.svelte";
     import ResetPassword from "./routes/ResetPassword.svelte";
     import ConfirmEmail from "./routes/ConfirmEmail.svelte";
+    import Privacy from "./routes/Privacy.svelte";
+    import Admin from "./routes/Admin.svelte";
+    import NoticeHost from "./NoticeHost.svelte";
 </script>
 
 <!-- Render pages through the default slot: svelte-routing's component={...} path calls every
@@ -25,18 +28,22 @@
     <Route path="/game/:room" let:params><Game room={params.room}/></Route>
     <Route path="/faq"><FAQ/></Route>
     <Route path="/rules"><Rules/></Route>
+    <Route path="/privacy"><Privacy/></Route>
     <Route path="/login"><Login/></Route>
     <Route path="/signup"><Signup/></Route>
     <Route path="/forgot-password"><Forgot/></Route>
     <Route path="/reset-password"><ResetPassword/></Route>
     <Route path="/confirm-email"><ConfirmEmail/></Route>
     <Route path="/health"><Health/></Route>
+    <Route path="/create-lobby"><NewLobby/></Route>
     <Route path="/create-lobby/:room"><NewLobby/></Route>
     <Route path="/me"><Me/></Route>
     <Route path="/profile/:user_id" let:params><Profile user_id={params.user_id}/></Route>
     <Route path="/leaderboard"><Leaderboard/></Route>
+    <Route path="/admin"><Admin/></Route>
     <Route path="/replay/:uuid" let:params><Replay uuid={params.uuid}/></Route>
     <Route path="/*">
         <NotFound />
     </Route>
 </Router>
+<NoticeHost/>
