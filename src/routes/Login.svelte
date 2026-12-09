@@ -3,7 +3,6 @@
 
     import {setSession} from "../lib/utils/cookies.js";
     import {apiLogin, getProfile} from "../lib/utils/getProfile.js";
-    import {generateRange} from "../lib/utils/mmr.js";
     import {navigate} from "svelte-routing";
     import {locale, translate} from "../lib/i18n.js";
     $: t = key => translate($locale, key);
@@ -25,8 +24,7 @@
 
             let profile = await getProfile();
             if (!profile) { navigate('/login'); return; }
-            let roomNumber = `${profile.username}#${generateRange(profile.mmr)}`
-            navigate(`/create-lobby/${encodeURIComponent(roomNumber)}`);
+            navigate('/create-lobby');
         }
 
     }

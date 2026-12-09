@@ -5,19 +5,17 @@
     import {apiLogout, getProfile} from "../utils/getProfile.js";
     import {onMount} from "svelte";
     import {Link} from "svelte-routing";
-    import {generateRange} from "../utils/mmr.js";
     import guestSvg from "../../assets/guest.svg";
     import {locale, translate} from "../i18n.js";
     $: t = key => translate($locale, key);
 
     let signInVisible = true;
+    let isAdmin = false;
     let user = "GUEST";
     let mmr = 0;
     let profileImg = guestSvg;
 
     let lobbylink = "/login";
-
-    // Profile dropdown: Profile Settings now, Friend List and Matches later.
     let menuOpen = false;
     let menuRoot;
 
@@ -41,9 +39,9 @@
             if (!profile) return;
             user = profile.username;
             mmr = profile.mmr;
+            isAdmin = profile.role === 'ADMINISTRATOR';
             signInVisible = false;
-            const roomNumber = `${profile.username}#${generateRange(profile.mmr)}`;
-            lobbylink = `/create-lobby/${encodeURIComponent(roomNumber)}`
+            lobbylink = '/create-lobby';
         }
     }
 
@@ -89,6 +87,9 @@
                 {#if menuOpen}
                     <div class="profile-dropdown" role="menu">
                         <Link to="/me" class="profile-dropdown-item">{t('profileSettings')}</Link>
+                        {#if isAdmin}
+                            <Link to="/admin" class="profile-dropdown-item">{t('admin')}</Link>
+                        {/if}
                         <button type="button" class="profile-dropdown-item" on:click={signOut}>{t('signOut')}</button>
                         <button type="button" class="profile-dropdown-item" on:click={() => locale.set($locale === 'ru' ? 'en' : 'ru')}>
                             {t('language')}: {$locale === 'ru' ? 'RU' : 'EN'}

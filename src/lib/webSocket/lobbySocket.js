@@ -10,15 +10,23 @@ export function initializeLobbySocket({
     gameUUID,
     activeGame,
     lobbyID,
-    onAuthError
+    onAuthError,
+    createLobbyMode = false,
+    onLobbyCreated
 }) {
 
     const socket = connectSocket(config.wsLobbyUrl, { onAuthError });
 
     // Join on every connect: the server keeps the seat for a few seconds after a disconnect, and a
-    // reconnected socket has a new id that is not in the lobby room yet.
+    // reconnected socket has a new id that is not in the lobby room yet. A brand-new lobby is
+    // created by the server, so its id cannot be chosen (or taken over) by the client.
     socket.on('connect', () => {
-        socket.emit('join', { lobbyID });
+        if (createLobbyMode) socket.emit('createLobby', {});
+        else socket.emit('join', { lobbyID });
+    });
+
+    socket.on('lobbyCreated', data => {
+        onLobbyCreated?.(data);
     });
 
     socket.on('playerList', playerList => {
