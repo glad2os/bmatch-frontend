@@ -20,6 +20,9 @@
     let isLobbyRemoved = false;
     let addBotVisible = true;
     let startGameVisible = false;
+    // Buttons follow the current seat list instead of being toggled inside the player-list loop.
+    $: addBotVisible = !isLobbyRemoved && players.length < 4;
+    $: startGameVisible = !isLobbyRemoved && players.length === 4;
 
     let readyVisible = false;
 
@@ -59,15 +62,6 @@
                             type: currentLobbyPlayers[i].type,
                             ready: currentLobbyPlayers[i].ready
                         }];
-                        if (players.length === 4) {
-                            addBotVisible = false;
-                            startGameVisible = true;
-                            readyVisible = false;
-                        } else {
-                            addBotVisible = true;
-                            startGameVisible = false;
-                            readyVisible = false;
-                        }
                     }
                 },
                 systemMessage: (data) => {
