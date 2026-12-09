@@ -14,7 +14,7 @@ ENV VITE_API_URL=$VITE_API_URL VITE_WS_GAME_URL=$VITE_WS_GAME_URL VITE_WS_LOBBY_
 RUN npm run build
 
 # Static files only: no Node, Vite or node_modules in the runtime image.
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 
 USER root
 # The base image pins nginx (and its dynamic modules) to the version it shipped with, so apk upgrade
